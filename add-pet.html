@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+  <title>建立宠物档案 — 宠安 PawSafe</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .section-label {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--text-primary);
+      padding: 16px 16px 8px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .color-picker {
+      display: flex;
+      gap: 8px;
+      padding: 0 16px 16px;
+      flex-wrap: wrap;
+    }
+    .color-dot {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      cursor: pointer;
+      border: 3px solid transparent;
+      transition: var(--transition);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .color-dot.selected { border-color: var(--primary); transform: scale(1.15); }
+    .color-dot::after { content: '✓'; font-size: 14px; color: white; opacity: 0; transition: var(--transition); }
+    .color-dot.selected::after { opacity: 1; }
+
+    .id-preview {
+      background: linear-gradient(135deg, var(--primary-ultra-light), #FFE8D6);
+      border: 2px dashed var(--primary-light);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin: 0 16px 16px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .id-preview-icon { font-size: 36px; }
+    .id-preview-info { flex: 1; }
+    .id-preview-title { font-size: 13px; color: var(--text-secondary); }
+    .id-preview-id { font-size: 15px; font-weight: 800; color: var(--primary); font-family: monospace; margin-top: 4px; }
+
+    .auth-required {
+      background: linear-gradient(135deg, #FFF7E6, #FFEFD5);
+      border: 1px solid #FFD591;
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      margin: 0 16px 16px;
+    }
+    .auth-req-title { font-size: 14px; font-weight: 700; color: var(--warning); display: flex; align-items: center; gap: 6px; }
+    .auth-req-desc { font-size: 12px; color: var(--text-secondary); margin-top: 6px; line-height: 1.6; }
+    .auth-req-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--warning);
+      color: white;
+      padding: 8px 16px;
+      border-radius: var(--radius-full);
+      font-size: 13px;
+      font-weight: 700;
+      margin-top: 10px;
+      cursor: pointer;
+      border: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="phone-frame">
+    <div class="status-bar">
+      <span>9:41</span><span style="font-size:18px;">🐾 宠安</span><span>●●●</span>
+    </div>
+    <div class="nav-bar">
+      <a href="pet-profile.html" class="nav-back">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M15 18l-6-6 6-6" stroke="#333" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </a>
+      <div class="nav-title">建立宠物档案</div>
+      <div class="nav-action">保存</div>
+    </div>
+
+    <!-- Steps -->
+    <div style="background:var(--card-bg);padding:12px 16px;border-bottom:1px solid var(--border);">
+      <div style="display:flex;align-items:center;gap:6px;">
+        <div style="display:flex;flex-direction:column;align-items:center;gap:4px;flex:1;">
+          <div style="width:28px;height:28px;border-radius:50%;background:var(--primary);color:white;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;">1</div>
+          <span style="font-size:10px;color:var(--primary);font-weight:700;">基本信息</span>
+        </div>
+        <div style="height:2px;flex:1;background:var(--border);margin-bottom:16px;"></div>
+        <div style="display:flex;flex-direction:column;align-items:center;gap:4px;flex:1;">
+          <div style="width:28px;height:28px;border-radius:50%;background:var(--border);color:var(--text-light);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;">2</div>
+          <span style="font-size:10px;color:var(--text-light);">照片上传</span>
+        </div>
+        <div style="height:2px;flex:1;background:var(--border);margin-bottom:16px;"></div>
+        <div style="display:flex;flex-direction:column;align-items:center;gap:4px;flex:1;">
+          <div style="width:28px;height:28px;border-radius:50%;background:var(--border);color:var(--text-light);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;">3</div>
+          <span style="font-size:10px;color:var(--text-light);">生成二维码</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="page-content">
+
+      <!-- Basic info -->
+      <div class="section-label">🐾 宠物基本信息</div>
+
+      <div class="form-group">
+        <label class="form-label required">宠物昵称</label>
+        <input type="text" class="form-input" placeholder="给您的宝贝取个名字吧" id="petName" oninput="updatePreview()">
+      </div>
+
+      <div class="form-group">
+        <label class="form-label required">宠物类型</label>
+        <div class="chip-group" style="margin:0 0 0 0;">
+          <div class="chip selected" onclick="selectChip(this,'type')">🐱 猫咪</div>
+          <div class="chip" onclick="selectChip(this,'type')">🐕 狗狗</div>
+          <div class="chip" onclick="selectChip(this,'type')">🐰 兔子</div>
+          <div class="chip" onclick="selectChip(this,'type')">🐹 其他</div>
+        </div>
+      </div>
+
+      <div class="form-group" style="margin-top:12px;">
+        <label class="form-label required">品种</label>
+        <select class="form-input">
+          <option value="">请选择品种</option>
+          <optgroup label="猫咪">
+            <option>橘猫</option>
+            <option>英短</option>
+            <option>布偶</option>
+            <option>暹罗猫</option>
+            <option>美短</option>
+            <option>混血/中华田园猫</option>
+          </optgroup>
+          <optgroup label="狗狗">
+            <option>柴犬</option>
+            <option>金毛</option>
+            <option>泰迪/贵宾</option>
+            <option>哈士奇</option>
+            <option>边牧</option>
+            <option>中华田园犬</option>
+          </optgroup>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label required">年龄</label>
+        <div style="display:flex;gap:8px;">
+          <input type="number" class="form-input" placeholder="岁" min="0" max="30" style="width:80px;">
+          <input type="number" class="form-input" placeholder="月" min="0" max="11" style="width:80px;">
+          <select class="form-input" style="flex:1;">
+            <option>未绝育</option>
+            <option>已绝育</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label required">性别</label>
+        <div class="chip-group" style="margin:0;">
+          <div class="chip selected" onclick="selectChip(this,'gender')">♂ 公</div>
+          <div class="chip" onclick="selectChip(this,'gender')">♀ 母</div>
+          <div class="chip" onclick="selectChip(this,'gender')">未知</div>
+        </div>
+      </div>
+
+      <!-- Fur color -->
+      <div class="section-label" style="margin-top:4px;">🎨 毛色特征</div>
+
+      <div class="form-group">
+        <label class="form-label">主要毛色</label>
+        <div class="color-picker">
+          <div class="color-dot selected" style="background:#FF8C42;" onclick="selectColor(this)"></div>
+          <div class="color-dot" style="background:#333;" onclick="selectColor(this)"></div>
+          <div class="color-dot" style="background:#FFFFFF;border:2px solid #DDD;" onclick="selectColor(this)"></div>
+          <div class="color-dot" style="background:#C8A882;" onclick="selectColor(this)"></div>
+          <div class="color-dot" style="background:#888;" onclick="selectColor(this)"></div>
+          <div class="color-dot" style="background:#F5C842;" onclick="selectColor(this)"></div>
+          <div class="color-dot" style="background:conic-gradient(#FF8C42 120deg,#333 120deg 240deg,#FFF 240deg);" onclick="selectColor(this)"></div>
+          <div class="color-dot" style="background:conic-gradient(#333 120deg,#FFF 120deg 240deg,#FF8C42 240deg);" onclick="selectColor(this)"></div>
+        </div>
+        <div style="display:flex;gap:8px;margin-top:4px;">
+          <div class="chip selected" onclick="selectChip(this,'color')">纯色</div>
+          <div class="chip" onclick="selectChip(this,'color')">双色</div>
+          <div class="chip" onclick="selectChip(this,'color')">三花</div>
+          <div class="chip" onclick="selectChip(this,'color')">玳瑁</div>
+          <div class="chip" onclick="selectChip(this,'color')">虎斑</div>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">外观特征描述</label>
+        <textarea class="form-input" rows="3" placeholder="例如：左耳有一块白色斑点，尾巴尖是白色，右前腿有棕色胎记…"></textarea>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">体重（kg）</label>
+        <input type="number" class="form-input" placeholder="例如：4.5" step="0.1" min="0">
+      </div>
+
+      <!-- Section 2: Photos -->
+      <div class="divider"></div>
+      <div class="section-label" id="step2">📸 宠物照片（最多6张）</div>
+
+      <div class="photo-grid">
+        <div class="photo-item" style="border-style:solid;border-color:var(--primary);position:relative;" onclick="showToast('照片1已选择')">
+          <div style="width:100%;height:100%;background:linear-gradient(135deg,var(--primary-ultra-light),#FFE0CC);display:flex;align-items:center;justify-content:center;font-size:44px;">🐱</div>
+          <div style="position:absolute;bottom:4px;right:4px;background:var(--primary);color:white;font-size:9px;padding:2px 6px;border-radius:10px;font-weight:700;">封面</div>
+        </div>
+        <div class="photo-item photo-add" onclick="showToast('请选择照片')">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke="#ccc" stroke-width="1.5"/><path d="M12 8v8M8 12h8" stroke="#ccc" stroke-width="1.5" stroke-linecap="round"/></svg>
+          <span>添加照片</span>
+        </div>
+        <div class="photo-item photo-add" onclick="showToast('请选择照片')">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke="#ccc" stroke-width="1.5"/><path d="M12 8v8M8 12h8" stroke="#ccc" stroke-width="1.5" stroke-linecap="round"/></svg>
+          <span>添加照片</span>
+        </div>
+        <div class="photo-item photo-add" onclick="showToast('请选择照片')">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke="#ccc" stroke-width="1.5"/><path d="M12 8v8M8 12h8" stroke="#ccc" stroke-width="1.5" stroke-linecap="round"/></svg>
+          <span>添加照片</span>
+        </div>
+        <div class="photo-item photo-add" onclick="showToast('请选择照片')">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke="#ccc" stroke-width="1.5"/><path d="M12 8v8M8 12h8" stroke="#ccc" stroke-width="1.5" stroke-linecap="round"/></svg>
+          <span>添加照片</span>
+        </div>
+        <div class="photo-item photo-add" onclick="showToast('请选择照片')">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke="#ccc" stroke-width="1.5"/><path d="M12 8v8M8 12h8" stroke="#ccc" stroke-width="1.5" stroke-linecap="round"/></svg>
+          <span>添加照片</span>
+        </div>
+      </div>
+
+      <div class="alert alert-info" style="margin-bottom:8px;">
+        <span class="alert-icon">📸</span>
+        <span class="alert-text">请上传宠物正面、侧面清晰照片，AI匹配时将使用这些照片识别特征。<strong>第一张将作为封面图</strong>。</span>
+      </div>
+
+      <!-- Privacy settings -->
+      <div class="divider"></div>
+      <div class="section-label">🔒 隐私设置</div>
+
+      <div style="background:var(--card-bg);border-radius:var(--radius);margin:0 16px 12px;overflow:hidden;">
+        <div class="switch-row" style="margin:0;border-radius:0;">
+          <div>
+            <div class="switch-label">公开联系方式</div>
+            <div class="switch-desc">扫码后直接显示您的手机号</div>
+          </div>
+          <div class="switch" id="contactSwitch" onclick="toggleSwitch('contactSwitch')"></div>
+        </div>
+        <div style="height:1px;background:var(--border);margin:0 16px;"></div>
+        <div class="switch-row" style="margin:0;border-radius:0;">
+          <div>
+            <div class="switch-label">接收匹配提醒</div>
+            <div class="switch-desc">捡到者上报后立即通知您</div>
+          </div>
+          <div class="switch on" id="notifSwitch" onclick="toggleSwitch('notifSwitch')"></div>
+        </div>
+        <div style="height:1px;background:var(--border);margin:0 16px;"></div>
+        <div class="switch-row" style="margin:0;border-radius:0;">
+          <div>
+            <div class="switch-label">扫码显示宠物信息</div>
+            <div class="switch-desc">陌生人扫码可看到宠物照片和特征</div>
+          </div>
+          <div class="switch on" id="showInfoSwitch" onclick="toggleSwitch('showInfoSwitch')"></div>
+        </div>
+      </div>
+
+      <!-- Auth section -->
+      <div class="divider"></div>
+      <div class="section-label">🪪 实名认证（生成二维码必须完成）</div>
+
+      <div class="auth-required">
+        <div class="auth-req-title">⚠️ 需要完成实名认证</div>
+        <div class="auth-req-desc">为保障平台安全，生成防走失二维码前必须完成实名认证。您的真实信息将严格保密，仅用于身份核验，不对外公开。</div>
+        <button class="auth-req-btn" onclick="doAuth()">
+          🪪 前往实名认证
+        </button>
+      </div>
+
+      <!-- ID preview -->
+      <div class="id-preview">
+        <div class="id-preview-icon">🔖</div>
+        <div class="id-preview-info">
+          <div class="id-preview-title">保存后将自动分配唯一ID</div>
+          <div class="id-preview-id" id="previewId">PS-2024-XXXXX</div>
+          <div style="font-size:11px;color:var(--text-light);margin-top:4px;">此ID将编码进二维码，全平台唯一</div>
+        </div>
+      </div>
+
+      <!-- Submit button -->
+      <div style="padding: 0 16px 16px;">
+        <button class="btn btn-primary btn-full btn-lg" onclick="savePet()">
+          💾 保存并生成二维码
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Auth modal -->
+  <div class="modal-overlay" id="authModal" onclick="closeModal('authModal')">
+    <div class="modal-sheet" onclick="event.stopPropagation()">
+      <div class="modal-handle"></div>
+      <div class="modal-title">🪪 实名认证</div>
+      <div class="alert alert-info">
+        <span class="alert-icon">🔒</span>
+        <span class="alert-text">实名信息严格加密存储，仅用于身份核验，平台及任何第三方均无法获取您的真实信息。</span>
+      </div>
+      <div class="form-group" style="margin:12px 0 12px;">
+        <label class="form-label required">真实姓名</label>
+        <input type="text" class="form-input" placeholder="请输入您的真实姓名">
+      </div>
+      <div class="form-group" style="margin:0 0 12px;">
+        <label class="form-label required">身份证号码</label>
+        <input type="text" class="form-input" placeholder="请输入18位身份证号码" maxlength="18">
+      </div>
+      <div class="form-group" style="margin:0 0 16px;">
+        <label class="form-label required">手机号码</label>
+        <div style="display:flex;gap:8px;">
+          <input type="tel" class="form-input" placeholder="请输入手机号码" style="flex:1;" maxlength="11">
+          <button class="btn btn-secondary btn-sm" style="flex-shrink:0;padding:12px 14px;border-radius:var(--radius);" onclick="sendCode()">发送验证码</button>
+        </div>
+      </div>
+      <div class="form-group" style="margin:0 0 16px;">
+        <label class="form-label required">验证码</label>
+        <input type="text" class="form-input" placeholder="请输入6位验证码" maxlength="6">
+      </div>
+      <button class="btn btn-primary btn-full" onclick="confirmAuth()">确认完成实名认证</button>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast"></div>
+
+  <script>
+    function selectChip(el, group) {
+      el.closest('.chip-group, .form-group').querySelectorAll('.chip').forEach(c => c.classList.remove('selected'));
+      el.classList.add('selected');
+    }
+    function selectColor(el) {
+      document.querySelectorAll('.color-dot').forEach(d => d.classList.remove('selected'));
+      el.classList.add('selected');
+    }
+    function toggleSwitch(id) {
+      document.getElementById(id).classList.toggle('on');
+    }
+    function doAuth() {
+      document.getElementById('authModal').classList.add('show');
+    }
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('show');
+    }
+    function sendCode() {
+      showToast('验证码已发送至您的手机');
+    }
+    function confirmAuth() {
+      closeModal('authModal');
+      document.querySelector('.auth-required').innerHTML = `
+        <div class="auth-req-title" style="color:var(--success);">✅ 实名认证已完成</div>
+        <div class="auth-req-desc" style="margin-top:6px;">身份信息已安全加密存储，您可以生成防走失二维码了。</div>
+      `;
+      document.querySelector('.auth-required').style.background = 'linear-gradient(135deg,#F6FFED,#E8FBE8)';
+      document.querySelector('.auth-required').style.borderColor = 'var(--success)';
+      showToast('✅ 实名认证成功！');
+    }
+    function updatePreview() {
+      const name = document.getElementById('petName').value;
+      if (name) {
+        const id = 'PS-2024-0' + Math.floor(Math.random()*9000+1000);
+        document.getElementById('previewId').textContent = id;
+      }
+    }
+    function savePet() {
+      showToast('🎉 档案保存成功！正在生成二维码…');
+      setTimeout(() => { window.location.href = 'qr-code.html'; }, 1200);
+    }
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 2200);
+    }
+  </script>
+</body>
+</html>

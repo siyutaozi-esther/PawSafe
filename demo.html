@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>宠安 PawSafe — 演示导航</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: -apple-system, 'PingFang SC', sans-serif;
+      background: linear-gradient(135deg, #FF8C42 0%, #FF6B1A 40%, #FF6B9D 100%);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 32px 16px 60px;
+    }
+    .demo-header {
+      text-align: center;
+      color: white;
+      margin-bottom: 32px;
+    }
+    .demo-logo { font-size: 48px; }
+    .demo-title { font-size: 28px; font-weight: 900; margin-top: 8px; }
+    .demo-sub { font-size: 14px; opacity: 0.9; margin-top: 6px; line-height: 1.6; }
+
+    .flow-section {
+      background: rgba(255,255,255,0.12);
+      backdrop-filter: blur(10px);
+      border-radius: 20px;
+      padding: 20px;
+      margin-bottom: 16px;
+      width: 100%;
+      max-width: 480px;
+      border: 1px solid rgba(255,255,255,0.25);
+    }
+    .flow-title {
+      font-size: 15px;
+      font-weight: 800;
+      color: white;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .flow-step {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+    }
+    .flow-step:last-child { border-bottom: none; }
+    .flow-step-num {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.25);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 800;
+      color: white;
+      flex-shrink: 0;
+    }
+    .flow-step a {
+      color: white;
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 600;
+      flex: 1;
+      padding: 4px 0;
+    }
+    .flow-step a:hover { text-decoration: underline; opacity: 0.9; }
+    .flow-step-desc {
+      font-size: 11px;
+      color: rgba(255,255,255,0.7);
+      margin-top: 2px;
+    }
+    .flow-arrow { color: rgba(255,255,255,0.5); font-size: 14px; }
+
+    .quick-start {
+      background: white;
+      border-radius: 20px;
+      padding: 20px;
+      width: 100%;
+      max-width: 480px;
+      margin-bottom: 16px;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.2);
+    }
+    .quick-start-title { font-size: 16px; font-weight: 800; color: #2D2D2D; margin-bottom: 14px; }
+    .quick-btn {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px;
+      border-radius: 12px;
+      margin-bottom: 8px;
+      text-decoration: none;
+      transition: all 0.2s ease;
+      background: #F8F6F3;
+    }
+    .quick-btn:hover { transform: translateX(4px); }
+    .quick-btn-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      flex-shrink: 0;
+    }
+    .quick-btn-label { font-size: 14px; font-weight: 700; color: #2D2D2D; }
+    .quick-btn-desc { font-size: 12px; color: #666; margin-top: 2px; }
+    .quick-btn-arrow { margin-left: auto; color: #999; font-size: 18px; }
+
+    .full-link {
+      text-align: center;
+      color: rgba(255,255,255,0.8);
+      font-size: 13px;
+      margin-top: 8px;
+    }
+    .full-link a { color: white; font-weight: 700; }
+  </style>
+</head>
+<body>
+
+  <div class="demo-header">
+    <div class="demo-logo">🐾</div>
+    <div class="demo-title">宠安 PawSafe</div>
+    <div class="demo-sub">宠物防走失与寻回平台<br>高保真可交互产品原型</div>
+  </div>
+
+  <!-- Quick Start -->
+  <div class="quick-start">
+    <div class="quick-start-title">🚀 快速开始演示</div>
+
+    <a href="index.html" class="quick-btn">
+      <div class="quick-btn-icon" style="background:#FFF3EB;">🏠</div>
+      <div>
+        <div class="quick-btn-label">首页 · 平台入口</div>
+        <div class="quick-btn-desc">查看走失信息、快速操作入口</div>
+      </div>
+      <span class="quick-btn-arrow">›</span>
+    </a>
+
+    <a href="add-pet.html" class="quick-btn">
+      <div class="quick-btn-icon" style="background:#F0F5FF;">📋</div>
+      <div>
+        <div class="quick-btn-label">建立宠物档案 + 实名认证</div>
+        <div class="quick-btn-desc">模块1：数字档案录入流程</div>
+      </div>
+      <span class="quick-btn-arrow">›</span>
+    </a>
+
+    <a href="qr-code.html" class="quick-btn">
+      <div class="quick-btn-icon" style="background:#F6FFED;">📱</div>
+      <div>
+        <div class="quick-btn-label">防走失二维码</div>
+        <div class="quick-btn-desc">模块1：扫码落地页预览</div>
+      </div>
+      <span class="quick-btn-arrow">›</span>
+    </a>
+
+    <a href="lost-publish.html" class="quick-btn">
+      <div class="quick-btn-icon" style="background:#FFF1F0;">🚨</div>
+      <div>
+        <div class="quick-btn-label">发布走失信息</div>
+        <div class="quick-btn-desc">模块3：走失发布主流程</div>
+      </div>
+      <span class="quick-btn-arrow">›</span>
+    </a>
+
+    <a href="ai-poster.html" class="quick-btn">
+      <div class="quick-btn-icon" style="background:linear-gradient(135deg,#FFF3EB,#FFE8D6);">🤖</div>
+      <div>
+        <div class="quick-btn-label">AI海报一键生成</div>
+        <div class="quick-btn-desc">模块2：AI工作流 + 多平台分发</div>
+      </div>
+      <span class="quick-btn-arrow">›</span>
+    </a>
+
+    <a href="found-report.html" class="quick-btn">
+      <div class="quick-btn-icon" style="background:#E6FFFB;">🐶</div>
+      <div>
+        <div class="quick-btn-label">我捡到了宠物</div>
+        <div class="quick-btn-desc">模块4：捡到上报 + AI匹配</div>
+      </div>
+      <span class="quick-btn-arrow">›</span>
+    </a>
+
+    <a href="chat.html" class="quick-btn">
+      <div class="quick-btn-icon" style="background:#F9F0FF;">💬</div>
+      <div>
+        <div class="quick-btn-label">临时匿名对话</div>
+        <div class="quick-btn-desc">模块5：安全聊天室 + 安全提醒</div>
+      </div>
+      <span class="quick-btn-arrow">›</span>
+    </a>
+
+    <a href="found-success.html" class="quick-btn">
+      <div class="quick-btn-icon" style="background:#F6FFED;">🎊</div>
+      <div>
+        <div class="quick-btn-label">找回成功！团圆闭环</div>
+        <div class="quick-btn-desc">模块6：感谢 + 红包 + 分享</div>
+      </div>
+      <span class="quick-btn-arrow">›</span>
+    </a>
+  </div>
+
+  <!-- Complete flow -->
+  <div class="flow-section">
+    <div class="flow-title">🗺️ 完整演示流程</div>
+
+    <div class="flow-step">
+      <div class="flow-step-num">1</div>
+      <div style="flex:1;">
+        <a href="index.html">首页</a>
+        <div class="flow-step-desc">平台入口、附近走失、快捷操作</div>
+      </div>
+      <span class="flow-arrow">→</span>
+    </div>
+    <div class="flow-step">
+      <div class="flow-step-num">2</div>
+      <div style="flex:1;">
+        <a href="pet-profile.html">宠物档案列表</a>
+        <div class="flow-step-desc">查看已有档案、新建档案</div>
+      </div>
+      <span class="flow-arrow">→</span>
+    </div>
+    <div class="flow-step">
+      <div class="flow-step-num">3</div>
+      <div style="flex:1;">
+        <a href="add-pet.html">建档 + 实名认证</a>
+        <div class="flow-step-desc">填写信息、上传照片、隐私设置</div>
+      </div>
+      <span class="flow-arrow">→</span>
+    </div>
+    <div class="flow-step">
+      <div class="flow-step-num">4</div>
+      <div style="flex:1;">
+        <a href="pet-detail.html">宠物详情页</a>
+        <div class="flow-step-desc">档案详情、健康记录</div>
+      </div>
+      <span class="flow-arrow">→</span>
+    </div>
+    <div class="flow-step">
+      <div class="flow-step-num">5</div>
+      <div style="flex:1;">
+        <a href="qr-code.html">防走失二维码</a>
+        <div class="flow-step-desc">二维码展示、打印模板、扫码预览</div>
+      </div>
+      <span class="flow-arrow">→</span>
+    </div>
+    <div class="flow-step">
+      <div class="flow-step-num">6</div>
+      <div style="flex:1;">
+        <a href="lost-publish.html">发布走失信息</a>
+        <div class="flow-step-desc">选宠物、时间、地点、酬谢</div>
+      </div>
+      <span class="flow-arrow">→</span>
+    </div>
+    <div class="flow-step">
+      <div class="flow-step-num">7</div>
+      <div style="flex:1;">
+        <a href="ai-poster.html">AI生成寻宠海报</a>
+        <div class="flow-step-desc">AI进度动画 → 3款文案 → 海报 → 分享</div>
+      </div>
+      <span class="flow-arrow">→</span>
+    </div>
+    <div class="flow-step">
+      <div class="flow-step-num">8</div>
+      <div style="flex:1;">
+        <a href="nearby-lost.html">附近走失列表</a>
+        <div class="flow-step-desc">列表视图 + 地图视图 + 筛选</div>
+      </div>
+      <span class="flow-arrow">→</span>
+    </div>
+    <div class="flow-step">
+      <div class="flow-step-num">9</div>
+      <div style="flex:1;">
+        <a href="lost-detail.html">走失详情页</a>
+        <div class="flow-step-desc">宠物信息、地图、操作按钮</div>
+      </div>
+      <span class="flow-arrow">→</span>
+    </div>
+    <div class="flow-step">
+      <div class="flow-step-num">10</div>
+      <div style="flex:1;">
+        <a href="found-report.html">捡到上报</a>
+        <div class="flow-step-desc">拍照、地点、特征、AI识别</div>
+      </div>
+      <span class="flow-arrow">→</span>
+    </div>
+    <div class="flow-step">
+      <div class="flow-step-num">11</div>
+      <div style="flex:1;">
+        <a href="match-result.html">AI匹配结果</a>
+        <div class="flow-step-desc">相似度对比、特征比对、确认匹配</div>
+      </div>
+      <span class="flow-arrow">→</span>
+    </div>
+    <div class="flow-step">
+      <div class="flow-step-num">12</div>
+      <div style="flex:1;">
+        <a href="messages.html">消息中心</a>
+        <div class="flow-step-desc">对话列表、通知、系统消息</div>
+      </div>
+      <span class="flow-arrow">→</span>
+    </div>
+    <div class="flow-step">
+      <div class="flow-step-num">13</div>
+      <div style="flex:1;">
+        <a href="chat.html">临时匿名聊天</a>
+        <div class="flow-step-desc">安全提醒、实时对话、敏感词过滤、举报</div>
+      </div>
+      <span class="flow-arrow">→</span>
+    </div>
+    <div class="flow-step">
+      <div class="flow-step-num">14</div>
+      <div style="flex:1;">
+        <a href="found-success.html">找回成功！</a>
+        <div class="flow-step-desc">撒花庆祝、感谢留言、红包、分享</div>
+      </div>
+      <span class="flow-arrow">→</span>
+    </div>
+    <div class="flow-step">
+      <div class="flow-step-num">15</div>
+      <div style="flex:1;">
+        <a href="profile.html">个人中心</a>
+        <div class="flow-step-desc">档案管理、勋章、隐私设置</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="full-link">
+    所有页面均为纯前端静态页面 · 无需服务器<br>
+    <a href="index.html">→ 直接进入首页开始体验</a>
+  </div>
+
+</body>
+</html>

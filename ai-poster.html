@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+  <title>AI寻宠海报生成 — 宠安 PawSafe</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .ai-step {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    .ai-step-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      flex-shrink: 0;
+    }
+    .ai-step-icon.pending { background: var(--bg); }
+    .ai-step-icon.running { background: var(--primary-ultra-light); animation: pulse 1.5s ease infinite; }
+    .ai-step-icon.done { background: #F6FFED; }
+    .ai-step-content { flex: 1; }
+    .ai-step-title { font-size: 14px; font-weight: 700; color: var(--text-primary); }
+    .ai-step-desc { font-size: 12px; color: var(--text-secondary); margin-top: 3px; }
+    .ai-step-status { font-size: 11px; font-weight: 600; margin-top: 6px; }
+    .ai-step-status.done { color: var(--success); }
+    .ai-step-status.running { color: var(--primary); }
+
+    .copywriting-card {
+      background: var(--card-bg);
+      border-radius: var(--radius);
+      overflow: hidden;
+      margin: 8px 16px;
+      box-shadow: var(--shadow);
+    }
+    .cw-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    .cw-style {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .cw-style-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+    }
+    .cw-style-name { font-size: 14px; font-weight: 700; color: var(--text-primary); }
+    .cw-body { padding: 14px 16px; }
+    .cw-text {
+      font-size: 14px;
+      color: var(--text-primary);
+      line-height: 1.8;
+      white-space: pre-wrap;
+    }
+    .cw-actions {
+      display: flex;
+      gap: 8px;
+      padding: 0 16px 14px;
+    }
+    .cw-selected-mark {
+      background: var(--primary);
+      color: white;
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: var(--radius-full);
+      font-weight: 700;
+    }
+
+    .poster-canvas {
+      background: linear-gradient(160deg, #2D2D2D 0%, #1A1A2E 100%);
+      border-radius: var(--radius);
+      margin: 0 16px;
+      overflow: hidden;
+      box-shadow: var(--shadow-md);
+      position: relative;
+    }
+    .poster-top-bar {
+      background: rgba(255,140,66,0.95);
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .poster-top-bar-text { font-size: 20px; font-weight: 900; color: white; letter-spacing: 2px; }
+    .poster-photo-area {
+      display: flex;
+      gap: 0;
+    }
+    .poster-main-photo {
+      flex: 1;
+      background: linear-gradient(135deg, #FF8C42, #FF6B1A);
+      height: 200px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 96px;
+      position: relative;
+    }
+    .poster-main-photo::after {
+      content: 'MISSING';
+      position: absolute;
+      bottom: 8px;
+      right: 8px;
+      font-size: 10px;
+      font-weight: 900;
+      color: rgba(255,255,255,0.7);
+      letter-spacing: 2px;
+    }
+    .poster-side-photos {
+      width: 80px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .poster-side-photo {
+      flex: 1;
+      background: linear-gradient(135deg, #4ECDC4, #3DB8B0);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+    }
+    .poster-info {
+      padding: 14px 16px;
+      color: white;
+    }
+    .poster-name-big { font-size: 28px; font-weight: 900; color: white; }
+    .poster-subtitle { font-size: 13px; color: rgba(255,255,255,0.7); margin-top: 4px; }
+    .poster-tags-row { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+    .poster-tag {
+      background: rgba(255,255,255,0.15);
+      color: white;
+      padding: 4px 10px;
+      border-radius: 4px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .poster-copywrite {
+      font-size: 13px;
+      color: rgba(255,255,255,0.9);
+      line-height: 1.7;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(255,255,255,0.15);
+    }
+    .poster-contact {
+      background: var(--primary);
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .poster-contact-text { font-size: 13px; color: white; font-weight: 700; }
+    .poster-reward {
+      background: #FFD666;
+      color: #B8860B;
+      padding: 4px 10px;
+      border-radius: 4px;
+      font-size: 13px;
+      font-weight: 900;
+    }
+    .poster-footer {
+      background: rgba(0,0,0,0.4);
+      padding: 8px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .poster-footer-text { font-size: 11px; color: rgba(255,255,255,0.5); }
+    .poster-footer-logo { font-size: 12px; color: rgba(255,255,255,0.7); font-weight: 700; }
+
+    .size-tabs {
+      display: flex;
+      gap: 8px;
+      padding: 8px 16px 16px;
+    }
+    .size-tab {
+      flex: 1;
+      background: var(--bg);
+      border-radius: var(--radius);
+      padding: 10px 8px;
+      text-align: center;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      border: 2px solid transparent;
+      transition: var(--transition);
+    }
+    .size-tab.active { border-color: var(--primary); background: var(--primary-ultra-light); color: var(--primary); }
+    .size-tab-icon { font-size: 20px; display: block; margin-bottom: 4px; }
+
+    .share-platform {
+      display: flex;
+      gap: 16px;
+      padding: 0 16px 16px;
+      justify-content: center;
+    }
+    .share-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+    .share-item:active { transform: scale(0.9); }
+    .share-icon {
+      width: 52px;
+      height: 52px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+    }
+    .share-label { font-size: 11px; color: var(--text-secondary); font-weight: 600; }
+  </style>
+</head>
+<body>
+  <div class="phone-frame">
+    <div class="status-bar">
+      <span>9:41</span><span style="font-size:18px;">🐾 宠安</span><span>●●●</span>
+    </div>
+    <div class="nav-bar">
+      <a href="lost-publish.html" class="nav-back">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M15 18l-6-6 6-6" stroke="#333" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </a>
+      <div class="nav-title">🤖 AI寻宠海报生成</div>
+    </div>
+
+    <div class="page-content">
+
+      <!-- AI Working -->
+      <div id="aiLoadingSection">
+        <div style="background:linear-gradient(135deg,var(--primary-ultra-light),#FFE8D6);padding:16px;margin:12px 16px;border-radius:var(--radius);border:1px solid var(--primary-light);">
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px;">
+            <div style="width:36px;height:36px;background:var(--primary);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;">🤖</div>
+            <div>
+              <div style="font-size:14px;font-weight:800;color:var(--primary);">AI正在为橘子生成海报</div>
+              <div style="font-size:12px;color:var(--text-secondary);">已读取宠物档案 · 正在生成文案…</div>
+            </div>
+          </div>
+          <div class="progress-bar">
+            <div class="progress-fill" id="progressFill" style="width:0%;"></div>
+          </div>
+          <div style="font-size:12px;color:var(--primary);margin-top:6px;font-weight:600;" id="progressText">🔍 分析宠物特征中…</div>
+        </div>
+
+        <!-- AI steps -->
+        <div style="background:var(--card-bg);border-radius:var(--radius);margin:0 16px 16px;overflow:hidden;box-shadow:var(--shadow);">
+          <div class="ai-step">
+            <div class="ai-step-icon done" id="icon1">✅</div>
+            <div class="ai-step-content">
+              <div class="ai-step-title">读取宠物档案</div>
+              <div class="ai-step-desc">橘子 · 橘猫 · 2岁 · 朝阳区望京</div>
+              <div class="ai-step-status done" id="status1">✓ 已完成</div>
+            </div>
+          </div>
+          <div class="ai-step">
+            <div class="ai-step-icon running" id="icon2">🤖</div>
+            <div class="ai-step-content">
+              <div class="ai-step-title">生成多风格文案</div>
+              <div class="ai-step-desc">走心版 / 简洁版 / 悬赏版</div>
+              <div class="ai-step-status running" id="status2">⚡ 生成中…</div>
+            </div>
+          </div>
+          <div class="ai-step">
+            <div class="ai-step-icon pending" id="icon3">🖼️</div>
+            <div class="ai-step-content">
+              <div class="ai-step-title">合成海报设计</div>
+              <div class="ai-step-desc">小红书 / 朋友圈 / A4打印版</div>
+              <div class="ai-step-status" id="status3" style="color:var(--text-light);">等待中…</div>
+            </div>
+          </div>
+          <div class="ai-step" style="border-bottom:none;">
+            <div class="ai-step-icon pending" id="icon4">📤</div>
+            <div class="ai-step-content">
+              <div class="ai-step-title">准备分享内容</div>
+              <div class="ai-step-desc">小红书 / 微信朋友圈 / 复制文案</div>
+              <div class="ai-step-status" id="status4" style="color:var(--text-light);">等待中…</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Result section (hidden initially) -->
+      <div id="resultSection" style="display:none;">
+
+        <!-- Success notice -->
+        <div class="alert alert-success" style="margin-top:12px;">
+          <span class="alert-icon">🎉</span>
+          <div class="alert-text"><strong>海报生成完成！</strong>已生成3款文案和3种尺寸海报，请选择您喜欢的样式分享。</div>
+        </div>
+
+        <!-- Copywriting selection -->
+        <div class="section-header">
+          <span class="section-title">✍️ 选择文案风格</span>
+        </div>
+
+        <div class="copywriting-card">
+          <div class="cw-header">
+            <div class="cw-style">
+              <div class="cw-style-dot" style="background:var(--accent);"></div>
+              <span class="cw-style-name">💕 走心版</span>
+            </div>
+            <div class="cw-selected-mark">已选择</div>
+          </div>
+          <div class="cw-body">
+            <div class="cw-text">🐱 我的橘子不见啦！求扩散！🙏
+
+5月7日下午，我家橘橘在望京SOHO附近走丢了。它叫橘子，是一只橙色条纹的橘猫，脖子上戴着蓝色小铃铛，肚子白白的超可爱 🍊
+
+橘子很粘人，从小养到2岁，它一定很害怕…请大家帮帮我 😭
+
+📍 走失地点：朝阳区望京SOHO B座附近
+🕐 时间：5月7日下午约15:00
+💰 酬谢：500元，必有重谢！
+
+看到的宝宝请扫码或私信我！
+
+#寻猫启事 #望京走失猫咪 #橘猫 #寻宠 #朝阳</div>
+          </div>
+          <div class="cw-actions">
+            <button class="btn btn-secondary btn-sm" style="flex:1;" onclick="copyText(1)">📋 复制文案</button>
+          </div>
+        </div>
+
+        <div class="copywriting-card">
+          <div class="cw-header">
+            <div class="cw-style">
+              <div class="cw-style-dot" style="background:var(--secondary);"></div>
+              <span class="cw-style-name">⚡ 简洁版</span>
+            </div>
+            <button class="btn btn-outline btn-sm" onclick="selectCopywriting(this)">选择此版本</button>
+          </div>
+          <div class="cw-body">
+            <div class="cw-text">【寻猫】橘猫走失 500元酬谢 📍望京
+
+品种：橘猫（橙色条纹）
+特征：蓝色铃铛，白肚子，左耳白斑
+走失：5月7日15:00 望京SOHO附近
+酬谢：500元
+
+扫图中二维码或私信联系 🙏
+
+#寻猫 #走失猫咪 #望京 #橘猫</div>
+          </div>
+          <div class="cw-actions">
+            <button class="btn btn-secondary btn-sm" style="flex:1;" onclick="copyText(2)">📋 复制文案</button>
+          </div>
+        </div>
+
+        <div class="copywriting-card">
+          <div class="cw-header">
+            <div class="cw-style">
+              <div class="cw-style-dot" style="background:#FFD666;"></div>
+              <span class="cw-style-name">💰 悬赏版</span>
+            </div>
+            <button class="btn btn-outline btn-sm" onclick="selectCopywriting(this)">选择此版本</button>
+          </div>
+          <div class="cw-body">
+            <div class="cw-text">🚨 重金寻猫！酬谢500元 🚨
+
+2岁橘猫「橘子」在望京走丢！
+找到即付现金500元，绝无虚言！
+
+🐱 橙色虎斑，蓝色铃铛，非常亲人
+📍 望京SOHO附近，5月7日下午失踪
+📱 扫描二维码直接联系主人
+
+转发一次，也许就能帮橘子回家！❤️
+#高价悬赏 #寻猫 #望京橘猫</div>
+          </div>
+          <div class="cw-actions">
+            <button class="btn btn-secondary btn-sm" style="flex:1;" onclick="copyText(3)">📋 复制文案</button>
+          </div>
+        </div>
+
+        <!-- Poster preview -->
+        <div class="section-header">
+          <span class="section-title">🖼️ 海报预览</span>
+        </div>
+
+        <!-- Size selector -->
+        <div class="size-tabs">
+          <div class="size-tab active" onclick="selectSize(this)">
+            <span class="size-tab-icon">📱</span>
+            小红书<br>3:4
+          </div>
+          <div class="size-tab" onclick="selectSize(this)">
+            <span class="size-tab-icon">◻️</span>
+            朋友圈<br>1:1
+          </div>
+          <div class="size-tab" onclick="selectSize(this)">
+            <span class="size-tab-icon">📄</span>
+            打印版<br>A4
+          </div>
+        </div>
+
+        <!-- Poster design -->
+        <div class="poster-canvas">
+          <div class="poster-top-bar">
+            <span style="font-size:24px;">🚨</span>
+            <span class="poster-top-bar-text">寻猫启事</span>
+            <span style="font-size:14px;color:rgba(255,255,255,0.8);margin-left:auto;">MISSING</span>
+          </div>
+          <div class="poster-photo-area">
+            <div class="poster-main-photo">🐱</div>
+            <div class="poster-side-photos">
+              <div class="poster-side-photo">😸</div>
+              <div class="poster-side-photo" style="background:linear-gradient(135deg,#FF8C42,#FF6B1A);">🐱</div>
+            </div>
+          </div>
+          <div class="poster-info">
+            <div class="poster-name-big">橘 子</div>
+            <div class="poster-subtitle">橘猫 · 公 · 2岁 · 已绝育</div>
+            <div class="poster-tags-row">
+              <span class="poster-tag">橙色虎斑</span>
+              <span class="poster-tag">蓝色铃铛</span>
+              <span class="poster-tag">白色肚皮</span>
+              <span class="poster-tag">左耳白斑</span>
+            </div>
+            <div class="poster-copywrite">
+              💕 我的橘子不见啦！它很粘人，从小养到2岁，肯定很害怕…捡到的好心人扫码联系我，必有重谢！
+            </div>
+          </div>
+          <div class="poster-contact">
+            <div>
+              <div class="poster-contact-text">📍 朝阳区望京SOHO</div>
+              <div style="font-size:11px;color:rgba(255,255,255,0.75);margin-top:2px;">⏰ 2026年5月7日下午走失</div>
+            </div>
+            <div class="poster-reward">💰 酬谢500元</div>
+          </div>
+          <div style="background:rgba(0,0,0,0.6);padding:10px 16px;display:flex;align-items:center;justify-content:space-between;">
+            <div style="display:flex;flex-direction:column;gap:3px;">
+              <div style="font-size:11px;color:rgba(255,255,255,0.5);">扫码联系主人 · 隐私保护</div>
+              <div style="font-size:10px;color:rgba(255,255,255,0.4);">PS-2024-00847</div>
+            </div>
+            <svg viewBox="0 0 60 60" fill="none" xmlns="http://www.w3.org/2000/svg" style="width:50px;height:50px;">
+              <rect width="60" height="60" fill="white" rx="4"/>
+              <rect x="4" y="4" width="18" height="18" rx="1" fill="#2D2D2D"/><rect x="6" y="6" width="14" height="14" rx="0.5" fill="white"/><rect x="9" y="9" width="8" height="8" fill="#2D2D2D"/>
+              <rect x="38" y="4" width="18" height="18" rx="1" fill="#2D2D2D"/><rect x="40" y="6" width="14" height="14" rx="0.5" fill="white"/><rect x="43" y="9" width="8" height="8" fill="#2D2D2D"/>
+              <rect x="4" y="38" width="18" height="18" rx="1" fill="#2D2D2D"/><rect x="6" y="40" width="14" height="14" rx="0.5" fill="white"/><rect x="9" y="43" width="8" height="8" fill="#2D2D2D"/>
+              <rect x="28" y="4" width="4" height="4" fill="#2D2D2D"/><rect x="34" y="8" width="4" height="4" fill="#2D2D2D"/>
+              <rect x="28" y="28" width="4" height="4" fill="#FF8C42"/><rect x="36" y="28" width="4" height="4" fill="#2D2D2D"/>
+              <rect x="44" y="28" width="4" height="4" fill="#2D2D2D"/><rect x="52" y="28" width="4" height="4" fill="#2D2D2D"/>
+              <rect x="28" y="36" width="4" height="4" fill="#2D2D2D"/><rect x="44" y="36" width="4" height="4" fill="#FF8C42"/>
+              <rect x="28" y="44" width="4" height="4" fill="#2D2D2D"/><rect x="36" y="44" width="4" height="4" fill="#2D2D2D"/>
+              <rect x="52" y="44" width="4" height="4" fill="#2D2D2D"/>
+              <rect x="28" y="52" width="4" height="4" fill="#2D2D2D"/><rect x="44" y="52" width="4" height="4" fill="#2D2D2D"/>
+            </svg>
+          </div>
+        </div>
+
+        <!-- Action buttons -->
+        <div style="padding:16px;display:flex;flex-direction:column;gap:10px;">
+          <button class="btn btn-primary btn-full btn-lg" onclick="savePosters()">
+            💾 保存所有尺寸海报
+          </button>
+
+          <div style="font-size:14px;font-weight:700;color:var(--text-primary);margin-top:4px;">📤 一键分享到</div>
+
+          <div class="share-platform">
+            <div class="share-item" onclick="shareToRedBook()">
+              <div class="share-icon" style="background:#FF2442;">
+                <span style="font-size:24px;color:white;">📕</span>
+              </div>
+              <span class="share-label">小红书</span>
+            </div>
+            <div class="share-item" onclick="shareToWechat()">
+              <div class="share-icon" style="background:#07C160;">
+                <span style="font-size:24px;">💬</span>
+              </div>
+              <span class="share-label">微信</span>
+            </div>
+            <div class="share-item" onclick="shareToWeibo()">
+              <div class="share-icon" style="background:#E6162D;">
+                <span style="font-size:24px;color:white;">🅥</span>
+              </div>
+              <span class="share-label">微博</span>
+            </div>
+            <div class="share-item" onclick="copyLink()">
+              <div class="share-icon" style="background:var(--bg);">
+                <span style="font-size:24px;">🔗</span>
+              </div>
+              <span class="share-label">复制链接</span>
+            </div>
+            <div class="share-item" onclick="showToast('正在下载…')">
+              <div class="share-icon" style="background:var(--bg);">
+                <span style="font-size:24px;">⬇️</span>
+              </div>
+              <span class="share-label">下载图片</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Xiaohongshu tip -->
+        <div class="alert alert-info" style="margin-bottom:16px;">
+          <span class="alert-icon">💡</span>
+          <div class="alert-text">
+            <strong>小红书发布技巧：</strong>选择走心版文案配合海报图片发布，配上本地区话题标签，在宠物博主聚集时段（早8点/晚8点）发布效果最佳。
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    let progress = 0;
+    const steps = [
+      { icon: '✅', status: '✓ 已完成', statusClass: 'done', delay: 0 },
+      { icon: '✅', status: '✓ 3款文案已生成', statusClass: 'done', delay: 1500 },
+      { icon: '✅', status: '✓ 3种尺寸海报已合成', statusClass: 'done', delay: 3000 },
+      { icon: '✅', status: '✓ 分享内容已准备', statusClass: 'done', delay: 4500 },
+    ];
+
+    const progressTexts = [
+      '🔍 分析宠物特征中…',
+      '✍️ 生成走心文案…',
+      '🖼️ 合成海报设计…',
+      '📤 准备分享内容…',
+      '✅ 生成完成！'
+    ];
+
+    let currentStep = 0;
+
+    function updateProgress() {
+      const fill = document.getElementById('progressFill');
+      const text = document.getElementById('progressText');
+      const targets = [25, 50, 75, 95, 100];
+
+      if (currentStep < 4) {
+        const target = targets[currentStep];
+        const animate = () => {
+          if (progress < target) {
+            progress += 2;
+            fill.style.width = progress + '%';
+            requestAnimationFrame(animate);
+          } else {
+            text.textContent = progressTexts[currentStep + 1] || '✅ 生成完成！';
+          }
+        };
+        animate();
+
+        const stepNum = currentStep + 2;
+        if (stepNum <= 4) {
+          document.getElementById('icon' + stepNum).textContent = steps[stepNum-1].icon;
+          document.getElementById('icon' + stepNum).className = 'ai-step-icon done';
+          document.getElementById('status' + stepNum).textContent = steps[stepNum-1].status;
+          document.getElementById('status' + stepNum).className = 'ai-step-status done';
+
+          if (stepNum < 4) {
+            const nextIcon = document.getElementById('icon' + (stepNum+1));
+            const nextStatus = document.getElementById('status' + (stepNum+1));
+            if (nextIcon) { nextIcon.textContent = '🤖'; nextIcon.className = 'ai-step-icon running'; }
+            if (nextStatus) { nextStatus.textContent = '⚡ 处理中…'; nextStatus.className = 'ai-step-status running'; }
+          }
+        }
+        currentStep++;
+      }
+
+      if (currentStep >= 4) {
+        progress = 100;
+        fill.style.width = '100%';
+        text.textContent = '✅ 海报生成完成！';
+        setTimeout(() => {
+          document.getElementById('aiLoadingSection').style.display = 'none';
+          const result = document.getElementById('resultSection');
+          result.style.display = 'block';
+          result.style.opacity = '0';
+          result.style.transform = 'translateY(20px)';
+          setTimeout(() => {
+            result.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
+            result.style.opacity = '1';
+            result.style.transform = 'translateY(0)';
+          }, 50);
+        }, 600);
+      }
+    }
+
+    // Start animation
+    setTimeout(() => updateProgress(), 1200);
+    setTimeout(() => updateProgress(), 2400);
+    setTimeout(() => updateProgress(), 3600);
+    setTimeout(() => updateProgress(), 4800);
+
+    function selectCopywriting(btn) {
+      document.querySelectorAll('.cw-header').forEach(h => {
+        const mark = h.querySelector('.cw-selected-mark');
+        if (mark) mark.remove();
+        const oldBtn = h.querySelector('.btn-outline');
+        if (!oldBtn) {
+          const newBtn = document.createElement('button');
+          newBtn.className = 'btn btn-outline btn-sm';
+          newBtn.textContent = '选择此版本';
+          newBtn.onclick = function() { selectCopywriting(this); };
+          h.appendChild(newBtn);
+        }
+      });
+      const header = btn.closest('.cw-header');
+      btn.remove();
+      const mark = document.createElement('div');
+      mark.className = 'cw-selected-mark';
+      mark.textContent = '已选择';
+      header.appendChild(mark);
+      showToast('✅ 已选择该版本文案');
+    }
+
+    function selectSize(el) {
+      document.querySelectorAll('.size-tab').forEach(t => t.classList.remove('active'));
+      el.classList.add('active');
+    }
+
+    function copyText(n) {
+      showToast('📋 文案已复制到剪贴板！');
+    }
+    function savePosters() {
+      showToast('💾 3张海报已保存到相册！');
+    }
+    function shareToRedBook() {
+      showToast('📕 正在打开小红书发布页…');
+    }
+    function shareToWechat() {
+      showToast('💬 海报已分享到微信！');
+    }
+    function shareToWeibo() {
+      showToast('🅥 正在打开微博发布…');
+    }
+    function copyLink() {
+      showToast('🔗 分享链接已复制！');
+    }
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 2200);
+    }
+  </script>
+</body>
+</html>

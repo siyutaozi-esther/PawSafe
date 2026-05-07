@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+  <title>宠安 PawSafe — 宠物防走失与寻回平台</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .hero-banner {
+      background: linear-gradient(160deg, var(--primary) 0%, #FF6B1A 55%, var(--accent) 100%);
+      padding: 28px 20px 40px;
+      color: white;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero-banner::after {
+      content: '';
+      position: absolute;
+      width: 200px;
+      height: 200px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.08);
+      right: -60px;
+      bottom: -60px;
+    }
+    .hero-banner::before {
+      content: '';
+      position: absolute;
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.06);
+      left: -30px;
+      top: -30px;
+    }
+    .hero-logo { font-size: 32px; font-weight: 900; display: flex; align-items: center; gap: 10px; }
+    .hero-sub { font-size: 14px; opacity: 0.9; margin-top: 4px; }
+    .hero-search {
+      background: white;
+      border-radius: var(--radius-full);
+      display: flex;
+      align-items: center;
+      padding: 10px 16px;
+      gap: 10px;
+      margin-top: 20px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+    }
+    .hero-search span { font-size: 14px; color: var(--text-light); flex: 1; }
+
+    .quick-actions {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0;
+      background: var(--card-bg);
+      margin: -20px 16px 0;
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-md);
+      overflow: hidden;
+    }
+    .quick-action {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      padding: 18px 8px;
+      cursor: pointer;
+      text-decoration: none;
+      transition: var(--transition);
+      border-right: 1px solid var(--border);
+      position: relative;
+    }
+    .quick-action:last-child { border-right: none; }
+    .quick-action:active { background: var(--bg); }
+    .quick-action-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+    }
+    .quick-action-label { font-size: 12px; font-weight: 600; color: var(--text-secondary); text-align: center; }
+
+    .urgent-card {
+      background: linear-gradient(135deg, #FFF1F0, #FFE4E1);
+      border: 1px solid #FFB3B3;
+      border-radius: var(--radius-lg);
+      margin: 16px;
+      overflow: hidden;
+    }
+    .urgent-header {
+      background: var(--danger);
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: white;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .urgent-item {
+      display: flex;
+      gap: 12px;
+      padding: 14px 16px;
+      align-items: center;
+      border-bottom: 1px solid rgba(255,100,100,0.15);
+      cursor: pointer;
+      text-decoration: none;
+    }
+    .urgent-item:last-child { border-bottom: none; }
+    .urgent-pet-img {
+      width: 56px;
+      height: 56px;
+      border-radius: 10px;
+      background: var(--primary-ultra-light);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+    .urgent-pet-img img { width: 100%; height: 100%; object-fit: cover; }
+    .urgent-info { flex: 1; }
+    .urgent-name { font-size: 15px; font-weight: 800; color: var(--text-primary); }
+    .urgent-desc { font-size: 12px; color: var(--text-secondary); margin-top: 3px; }
+    .urgent-time { font-size: 11px; color: var(--text-light); margin-top: 4px; }
+
+    .stats-row {
+      display: flex;
+      gap: 12px;
+      padding: 0 16px 16px;
+    }
+    .stat-card {
+      flex: 1;
+      background: var(--card-bg);
+      border-radius: var(--radius);
+      padding: 16px 12px;
+      text-align: center;
+      box-shadow: var(--shadow);
+    }
+    .stat-card-num { font-size: 28px; font-weight: 900; color: var(--primary); }
+    .stat-card-label { font-size: 11px; color: var(--text-light); margin-top: 4px; }
+
+    .notice-scroll {
+      background: var(--primary-ultra-light);
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--primary);
+      margin: 0;
+    }
+    .notice-icon { font-size: 16px; flex-shrink: 0; }
+    .notice-text { flex: 1; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+
+    .nearby-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      padding: 0 16px 16px;
+    }
+    .nearby-card {
+      background: var(--card-bg);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      cursor: pointer;
+      transition: var(--transition);
+      text-decoration: none;
+    }
+    .nearby-card:active { transform: scale(0.97); }
+    .nearby-card-img {
+      height: 110px;
+      background: var(--primary-ultra-light);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 48px;
+      position: relative;
+    }
+    .nearby-card-img img { width: 100%; height: 100%; object-fit: cover; }
+    .nearby-card-body { padding: 10px; }
+    .nearby-card-name { font-size: 14px; font-weight: 800; color: var(--text-primary); }
+    .nearby-card-loc { font-size: 11px; color: var(--text-light); margin-top: 3px; display: flex; align-items: center; gap: 3px; }
+    .nearby-card-time { font-size: 11px; color: var(--danger); margin-top: 3px; font-weight: 600; }
+  </style>
+</head>
+<body>
+  <div class="phone-frame">
+    <!-- Status bar -->
+    <div class="status-bar">
+      <span>9:41</span>
+      <span style="font-size:18px;">🐾 宠安</span>
+      <span>●●●</span>
+    </div>
+
+    <!-- Hero banner -->
+    <div class="hero-banner">
+      <div class="hero-logo">🐾 宠安 PawSafe</div>
+      <div class="hero-sub">守护每一只毛孩子，让爱不走失</div>
+      <div class="hero-search">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="7" stroke="#999" stroke-width="2"/><path d="m20 20-3-3" stroke="#999" stroke-width="2" stroke-linecap="round"/></svg>
+        <span>搜索走失宠物、品种…</span>
+      </div>
+    </div>
+
+    <!-- Page content -->
+    <div class="page-content">
+
+      <!-- Quick actions -->
+      <div class="quick-actions" style="margin-top: -20px;">
+        <a href="lost-publish.html" class="quick-action">
+          <div class="quick-action-icon" style="background:#FFF3EB;">🚨</div>
+          <span class="quick-action-label">我的宠<br>物走失</span>
+        </a>
+        <a href="found-report.html" class="quick-action">
+          <div class="quick-action-icon" style="background:#E6FFFB;">🐶</div>
+          <span class="quick-action-label">我捡到<br>宠物</span>
+        </a>
+        <a href="pet-profile.html" class="quick-action">
+          <div class="quick-action-icon" style="background:#F0F5FF;">📋</div>
+          <span class="quick-action-label">宠物<br>档案</span>
+        </a>
+        <a href="nearby-lost.html" class="quick-action">
+          <div class="quick-action-icon" style="background:#F6FFED;">📍</div>
+          <span class="quick-action-label">附近<br>走失</span>
+        </a>
+      </div>
+
+      <!-- Notice bar -->
+      <div class="notice-scroll" style="margin-top: 20px;">
+        <span class="notice-icon">📢</span>
+        <span class="notice-text">🎉 本月已有 47 只宠物通过宠安平台成功找回！感谢每一位热心市民的帮助。</span>
+      </div>
+
+      <!-- Urgent missing -->
+      <div style="padding: 16px 0 0;">
+        <div class="section-header">
+          <span class="section-title" style="display:flex;align-items:center;gap:6px;"><span style="color:var(--danger);">🔴</span> 紧急寻宠</span>
+          <a href="nearby-lost.html" class="section-more">查看全部 ›</a>
+        </div>
+
+        <div class="urgent-card">
+          <div class="urgent-header">
+            <span>⚡</span>
+            <span>附近 5km 内走失宠物 · 点击查看详情</span>
+          </div>
+          <a href="lost-detail.html" class="urgent-item">
+            <div class="urgent-pet-img">🐱</div>
+            <div class="urgent-info">
+              <div class="urgent-name">橘子 · 橘猫</div>
+              <div class="urgent-desc">📍 朝阳区望京 · 酬谢 500元</div>
+              <div class="urgent-time">⏰ 走失于 2小时前</div>
+            </div>
+            <div class="badge badge-danger" style="flex-shrink:0;">急寻</div>
+          </a>
+          <a href="lost-detail.html" class="urgent-item">
+            <div class="urgent-pet-img">🐕</div>
+            <div class="urgent-info">
+              <div class="urgent-name">豆豆 · 柴犬</div>
+              <div class="urgent-desc">📍 海淀区中关村 · 诚意酬谢</div>
+              <div class="urgent-time">⏰ 走失于 昨天下午</div>
+            </div>
+            <div class="badge badge-warning" style="flex-shrink:0;">寻找中</div>
+          </a>
+          <a href="lost-detail.html" class="urgent-item">
+            <div class="urgent-pet-img">🐩</div>
+            <div class="urgent-info">
+              <div class="urgent-name">小白 · 白色泰迪</div>
+              <div class="urgent-desc">📍 西城区西四 · 酬谢 200元</div>
+              <div class="urgent-time">⏰ 走失于 3天前</div>
+            </div>
+            <div class="badge badge-warning" style="flex-shrink:0;">寻找中</div>
+          </a>
+        </div>
+      </div>
+
+      <!-- Stats -->
+      <div class="stats-row" style="margin-top: 4px;">
+        <div class="stat-card">
+          <div class="stat-card-num">2,847</div>
+          <div class="stat-card-label">注册宠物档案</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card-num">347</div>
+          <div class="stat-card-label">成功找回🎉</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card-num">92%</div>
+          <div class="stat-card-label">匹配准确率</div>
+        </div>
+      </div>
+
+      <!-- Nearby found -->
+      <div>
+        <div class="section-header">
+          <span class="section-title">🐾 附近捡到上报</span>
+          <a href="nearby-lost.html" class="section-more">查看全部 ›</a>
+        </div>
+        <div class="nearby-grid">
+          <a href="lost-detail.html" class="nearby-card">
+            <div class="nearby-card-img">🐱</div>
+            <div class="nearby-card-body">
+              <div class="nearby-card-name">三花猫</div>
+              <div class="nearby-card-loc">📍 朝阳区 · 0.8km</div>
+              <div class="nearby-card-time">30分钟前上报</div>
+            </div>
+          </a>
+          <a href="lost-detail.html" class="nearby-card">
+            <div class="nearby-card-img">🐕</div>
+            <div class="nearby-card-body">
+              <div class="nearby-card-name">金毛幼犬</div>
+              <div class="nearby-card-loc">📍 海淀区 · 1.2km</div>
+              <div class="nearby-card-time">2小时前上报</div>
+            </div>
+          </a>
+          <a href="lost-detail.html" class="nearby-card">
+            <div class="nearby-card-img">🐰</div>
+            <div class="nearby-card-body">
+              <div class="nearby-card-name">小白兔</div>
+              <div class="nearby-card-loc">📍 东城区 · 2.1km</div>
+              <div class="nearby-card-time">昨天上报</div>
+            </div>
+          </a>
+          <a href="lost-detail.html" class="nearby-card">
+            <div class="nearby-card-img">🐩</div>
+            <div class="nearby-card-body">
+              <div class="nearby-card-name">黑色泰迪</div>
+              <div class="nearby-card-loc">📍 西城区 · 3.4km</div>
+              <div class="nearby-card-time">2天前上报</div>
+            </div>
+          </a>
+        </div>
+      </div>
+
+      <!-- How it works -->
+      <div class="card-lg" style="margin-top: 0;">
+        <div style="font-size:16px;font-weight:800;color:var(--text-primary);margin-bottom:14px;">🛡️ 如何保护您的宠物？</div>
+        <div style="display:flex;flex-direction:column;gap:12px;">
+          <div style="display:flex;gap:12px;align-items:flex-start;">
+            <div style="width:32px;height:32px;background:var(--primary-ultra-light);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800;color:var(--primary);flex-shrink:0;">1</div>
+            <div>
+              <div style="font-size:14px;font-weight:700;color:var(--text-primary);">建立宠物数字档案</div>
+              <div style="font-size:12px;color:var(--text-secondary);margin-top:2px;">上传照片、填写特征，完成实名认证</div>
+            </div>
+          </div>
+          <div style="display:flex;gap:12px;align-items:flex-start;">
+            <div style="width:32px;height:32px;background:var(--primary-ultra-light);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800;color:var(--primary);flex-shrink:0;">2</div>
+            <div>
+              <div style="font-size:14px;font-weight:700;color:var(--text-primary);">生成专属防走失二维码</div>
+              <div style="font-size:12px;color:var(--text-secondary);margin-top:2px;">打印后挂在项圈上，全程隐私保护</div>
+            </div>
+          </div>
+          <div style="display:flex;gap:12px;align-items:flex-start;">
+            <div style="width:32px;height:32px;background:var(--primary-ultra-light);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800;color:var(--primary);flex-shrink:0;">3</div>
+            <div>
+              <div style="font-size:14px;font-weight:700;color:var(--text-primary);">AI智能匹配找回</div>
+              <div style="font-size:12px;color:var(--text-secondary);margin-top:2px;">走失后AI一键生成海报，智能匹配捡到上报</div>
+            </div>
+          </div>
+        </div>
+        <a href="pet-profile.html" class="btn btn-primary btn-full" style="margin-top:16px;">立即为宠物建档 →</a>
+      </div>
+
+    </div>
+
+    <!-- Tab bar -->
+    <div class="tab-bar">
+      <a href="index.html" class="tab-item active">
+        <div class="tab-icon">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" fill="var(--primary)"/><polyline points="9,22 9,12 15,12 15,22" fill="white"/></svg>
+        </div>
+        <span class="tab-label" style="color:var(--primary);">首页</span>
+      </a>
+      <a href="nearby-lost.html" class="tab-item">
+        <div class="tab-icon">
+          <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="10" r="5" stroke="#999" stroke-width="2"/><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z" stroke="#999" stroke-width="2"/></svg>
+        </div>
+        <span class="tab-label">附近</span>
+      </a>
+      <a href="pet-profile.html" class="tab-item">
+        <div class="tab-icon">
+          <svg viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="18" height="18" rx="4" stroke="#999" stroke-width="2"/><path d="M8 12h8M12 8v8" stroke="#999" stroke-width="2" stroke-linecap="round"/></svg>
+        </div>
+        <span class="tab-label">档案</span>
+      </a>
+      <a href="messages.html" class="tab-item" style="position:relative;">
+        <div class="tab-icon" style="position:relative;">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" stroke="#999" stroke-width="2"/></svg>
+          <div class="notif-dot"></div>
+        </div>
+        <span class="tab-label">消息</span>
+      </a>
+      <a href="profile.html" class="tab-item">
+        <div class="tab-icon">
+          <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="8" r="4" stroke="#999" stroke-width="2"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7" stroke="#999" stroke-width="2" stroke-linecap="round"/></svg>
+        </div>
+        <span class="tab-label">我的</span>
+      </a>
+    </div>
+  </div>
+
+  <script>
+    // Animate items in on load
+    document.querySelectorAll('.quick-action, .urgent-item, .nearby-card').forEach((el, i) => {
+      el.style.opacity = '0';
+      el.style.transform = 'translateY(16px)';
+      setTimeout(() => {
+        el.style.transition = 'opacity 0.4s ease, transform 0.4s ease';
+        el.style.opacity = '1';
+        el.style.transform = 'translateY(0)';
+      }, i * 80 + 100);
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+  <title>防走失二维码 — 宠安 PawSafe</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .qr-hero {
+      background: linear-gradient(160deg, var(--primary) 0%, #FF6B1A 100%);
+      padding: 28px 20px 50px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      color: white;
+      text-align: center;
+    }
+    .qr-hero-title { font-size: 22px; font-weight: 900; }
+    .qr-hero-sub { font-size: 13px; opacity: 0.9; }
+    .qr-card {
+      background: white;
+      border-radius: 20px;
+      margin: -30px 24px 0;
+      padding: 24px;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.15);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+    }
+    .qr-pet-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
+    }
+    .qr-pet-avatar {
+      width: 56px;
+      height: 56px;
+      border-radius: 14px;
+      background: var(--primary-ultra-light);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 30px;
+    }
+    .qr-pet-name { font-size: 20px; font-weight: 900; color: var(--text-primary); }
+    .qr-pet-id { font-size: 11px; color: var(--text-light); font-family: monospace; margin-top: 2px; }
+    .qr-image {
+      width: 200px;
+      height: 200px;
+      position: relative;
+    }
+    .qr-svg {
+      width: 100%;
+      height: 100%;
+    }
+    .qr-center-logo {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 44px;
+      height: 44px;
+      background: var(--primary);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+    }
+    .qr-instruction {
+      font-size: 13px;
+      color: var(--text-secondary);
+      text-align: center;
+      line-height: 1.6;
+      background: var(--bg);
+      border-radius: var(--radius);
+      padding: 12px 16px;
+      width: 100%;
+    }
+    .qr-actions {
+      display: flex;
+      gap: 10px;
+      width: 100%;
+    }
+
+    .print-card {
+      border: 2px dashed var(--primary);
+      border-radius: var(--radius-lg);
+      margin: 16px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      background: var(--primary-ultra-light);
+    }
+    .print-card-title { font-size: 14px; font-weight: 800; color: var(--primary); }
+    .print-card-body {
+      background: white;
+      border-radius: var(--radius);
+      padding: 12px;
+      width: 100%;
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      box-shadow: var(--shadow);
+    }
+
+    .scan-landing-preview {
+      background: var(--card-bg);
+      border-radius: var(--radius-lg);
+      margin: 8px 16px 16px;
+      overflow: hidden;
+      box-shadow: var(--shadow-md);
+    }
+    .scan-landing-header {
+      background: linear-gradient(135deg, var(--primary), #FF6B1A);
+      padding: 12px 16px;
+      color: white;
+    }
+    .scan-landing-title { font-size: 13px; font-weight: 700; opacity: 0.9; }
+    .scan-landing-main { padding: 14px 16px; }
+    .scan-photo-row {
+      display: flex;
+      gap: 8px;
+    }
+    .scan-photo {
+      width: 72px;
+      height: 72px;
+      border-radius: var(--radius);
+      background: var(--primary-ultra-light);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 36px;
+      flex-shrink: 0;
+    }
+
+    .found-btn-preview {
+      background: linear-gradient(135deg, var(--secondary), #3DB8B0);
+      color: white;
+      border: none;
+      border-radius: var(--radius-full);
+      padding: 12px 24px;
+      font-size: 15px;
+      font-weight: 700;
+      width: 100%;
+      cursor: pointer;
+      margin-top: 12px;
+    }
+
+    .privacy-explain {
+      background: var(--card-bg);
+      border-radius: var(--radius);
+      margin: 8px 16px;
+      overflow: hidden;
+    }
+    .privacy-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    .privacy-item:last-child { border-bottom: none; }
+    .privacy-icon { font-size: 22px; flex-shrink: 0; }
+    .privacy-text-title { font-size: 14px; font-weight: 700; color: var(--text-primary); }
+    .privacy-text-desc { font-size: 12px; color: var(--text-secondary); margin-top: 3px; line-height: 1.5; }
+  </style>
+</head>
+<body>
+  <div class="phone-frame">
+    <div class="status-bar">
+      <span>9:41</span><span style="font-size:18px;">🐾 宠安</span><span>●●●</span>
+    </div>
+    <div class="nav-bar">
+      <a href="pet-profile.html" class="nav-back">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M15 18l-6-6 6-6" stroke="#333" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </a>
+      <div class="nav-title">防走失二维码</div>
+      <div class="nav-action" onclick="showToast('已分享')">分享</div>
+    </div>
+
+    <div class="page-content">
+
+      <div class="qr-hero">
+        <div class="qr-hero-title">🐾 橘子的专属二维码</div>
+        <div class="qr-hero-sub">挂在项圈上，一旦走失，好心人扫码即可联系您</div>
+      </div>
+
+      <!-- QR card -->
+      <div class="qr-card" style="margin-top:-30px;">
+        <div class="qr-pet-header">
+          <div class="qr-pet-avatar">🐱</div>
+          <div>
+            <div class="qr-pet-name">橘子</div>
+            <div class="qr-pet-id">ID: PS-2024-00847 · 橘猫 · 2岁</div>
+          </div>
+        </div>
+
+        <div class="qr-image">
+          <!-- Real-looking QR code SVG -->
+          <svg class="qr-svg" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect width="200" height="200" fill="white" rx="8"/>
+            <!-- Top-left finder -->
+            <rect x="10" y="10" width="56" height="56" rx="6" fill="#2D2D2D"/>
+            <rect x="18" y="18" width="40" height="40" rx="3" fill="white"/>
+            <rect x="24" y="24" width="28" height="28" rx="2" fill="#2D2D2D"/>
+            <!-- Top-right finder -->
+            <rect x="134" y="10" width="56" height="56" rx="6" fill="#2D2D2D"/>
+            <rect x="142" y="18" width="40" height="40" rx="3" fill="white"/>
+            <rect x="148" y="24" width="28" height="28" rx="2" fill="#2D2D2D"/>
+            <!-- Bottom-left finder -->
+            <rect x="10" y="134" width="56" height="56" rx="6" fill="#2D2D2D"/>
+            <rect x="18" y="142" width="40" height="40" rx="3" fill="white"/>
+            <rect x="24" y="148" width="28" height="28" rx="2" fill="#2D2D2D"/>
+            <!-- Data modules (simulated pattern) -->
+            <rect x="76" y="10" width="8" height="8" fill="#2D2D2D"/>
+            <rect x="92" y="10" width="8" height="8" fill="#2D2D2D"/>
+            <rect x="108" y="10" width="8" height="8" fill="#2D2D2D"/>
+            <rect x="124" y="10" width="8" height="8" fill="#2D2D2D"/>
+            <rect x="76" y="26" width="8" height="8" fill="#2D2D2D"/>
+            <rect x="108" y="26" width="8" height="8" fill="#2D2D2D"/>
+            <rect x="76" y="42" width="8" height="8" fill="#2D2D2D"/>
+            <rect x="92" y="42" width="8" height="8" fill="#2D2D2D"/>
+            <rect x="124" y="42" width="8" height="8" fill="#2D2D2D"/>
+            <rect x="76" y="58" width="8" height="8" fill="#2D2D2D"/>
+            <rect x="108" y="58" width="8" height="8" fill="#2D2D2D"/>
+            <rect x="10" y="76" width="8" height="8" fill="#2D2D2D"/>
+            <rect x="26" y="76" width="8" height="8" fill="#2D2D2D"/>
+            <rect x="58" y="76" width="8" height="8" fill="#2D2D2D"/>
+            <rect x="76" y="76" width="8" height="8" fill="#FF8C42"/>
+            <rect x="92" y="76" width="8" height="8" fill="#2D2D2D"/>
+            <rect x="108" y="76" width="8" height="8" fill="#FF8C42"/>
+            <rect x="124" y="76" width="8" height="8" fill="#2D2D2D"/>
+            <rect x="140" y="76" width="8" height="8" fill="#2D2D2D"/>
+            <rect x="156" y="76" width="8" height="8" fill="#2D2D2D"/>
+            <rect x="172" y="76" width="8" height="8" fill="#2D2D2D"/>
+            <rect x="10" y="92" width="8" height="8" fill="#2D2D2D"/>
+            <rect x="42" y="92" width="8" height="8" fill="#2D2D2D"/>
+            <rect x="58" y="92" width="8" height="8" fill="#2D2D2D"/>
+            <rect x="124" y="92" width="8" height="8" fill="#2D2D2D"/>
+            <rect x="156" y="92" width="8" height="8" fill="#2D2D2D"/>
+            <rect x="172" y="92" width="8" height="8" fill="#2D2D2D"/>
+            <rect x="10" y="108" width="8" height="8" fill="#2D2D2D"/>
+            <rect x="26" y="108" width="8" height="8" fill="#2D2D2D"/>
+            <rect x="58" y="108" width="8" height="8" fill="#2D2D2D"/>
+            <rect x="76" y="108" width="8" height="8" fill="#2D2D2D"/>
+            <rect x="108" y="108" width="8" height="8" fill="#2D2D2D"/>
+            <rect x="124" y="108" width="8" height="8" fill="#FF8C42"/>
+            <rect x="140" y="108" width="8" height="8" fill="#2D2D2D"/>
+            <rect x="172" y="108" width="8" height="8" fill="#2D2D2D"/>
+            <rect x="10" y="124" width="8" height="8" fill="#2D2D2D"/>
+            <rect x="76" y="124" width="8" height="8" fill="#2D2D2D"/>
+            <rect x="92" y="124" width="8" height="8" fill="#2D2D2D"/>
+            <rect x="140" y="124" width="8" height="8" fill="#2D2D2D"/>
+            <rect x="156" y="124" width="8" height="8" fill="#2D2D2D"/>
+            <rect x="76" y="140" width="8" height="8" fill="#2D2D2D"/>
+            <rect x="108" y="140" width="8" height="8" fill="#2D2D2D"/>
+            <rect x="124" y="140" width="8" height="8" fill="#FF8C42"/>
+            <rect x="140" y="140" width="8" height="8" fill="#2D2D2D"/>
+            <rect x="156" y="140" width="8" height="8" fill="#2D2D2D"/>
+            <rect x="172" y="140" width="8" height="8" fill="#2D2D2D"/>
+            <rect x="76" y="156" width="8" height="8" fill="#2D2D2D"/>
+            <rect x="92" y="156" width="8" height="8" fill="#2D2D2D"/>
+            <rect x="124" y="156" width="8" height="8" fill="#2D2D2D"/>
+            <rect x="156" y="156" width="8" height="8" fill="#2D2D2D"/>
+            <rect x="76" y="172" width="8" height="8" fill="#2D2D2D"/>
+            <rect x="108" y="172" width="8" height="8" fill="#2D2D2D"/>
+            <rect x="140" y="172" width="8" height="8" fill="#2D2D2D"/>
+            <rect x="172" y="172" width="8" height="8" fill="#2D2D2D"/>
+          </svg>
+          <div class="qr-center-logo">🐾</div>
+        </div>
+
+        <div class="qr-instruction">
+          扫描此二维码将进入宠安平台<br>
+          <strong>不会直接显示您的联系方式</strong>
+        </div>
+
+        <div class="qr-actions">
+          <button class="btn btn-primary" style="flex:1;" onclick="showToast('二维码已保存到相册')">
+            💾 下载二维码
+          </button>
+          <button class="btn btn-secondary" style="flex:1;" onclick="showPrintModal()">
+            🖨️ 打印标签
+          </button>
+        </div>
+      </div>
+
+      <!-- Print template -->
+      <div class="print-card">
+        <div class="print-card-title">🏷️ 项圈标签打印模板</div>
+        <div class="print-card-body">
+          <svg viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg" style="width:70px;height:70px;flex-shrink:0;">
+            <rect width="80" height="80" fill="white" rx="4"/>
+            <rect x="4" y="4" width="22" height="22" rx="2" fill="#2D2D2D"/><rect x="7" y="7" width="16" height="16" rx="1" fill="white"/><rect x="10" y="10" width="10" height="10" fill="#2D2D2D"/>
+            <rect x="54" y="4" width="22" height="22" rx="2" fill="#2D2D2D"/><rect x="57" y="7" width="16" height="16" rx="1" fill="white"/><rect x="60" y="10" width="10" height="10" fill="#2D2D2D"/>
+            <rect x="4" y="54" width="22" height="22" rx="2" fill="#2D2D2D"/><rect x="7" y="57" width="16" height="16" rx="1" fill="white"/><rect x="10" y="60" width="10" height="10" fill="#2D2D2D"/>
+            <rect x="30" y="4" width="4" height="4" fill="#2D2D2D"/><rect x="38" y="4" width="4" height="4" fill="#2D2D2D"/><rect x="46" y="4" width="4" height="4" fill="#2D2D2D"/>
+            <rect x="30" y="12" width="4" height="4" fill="#2D2D2D"/><rect x="46" y="12" width="4" height="4" fill="#2D2D2D"/>
+            <rect x="30" y="30" width="4" height="4" fill="#FF8C42"/><rect x="38" y="30" width="4" height="4" fill="#2D2D2D"/><rect x="54" y="30" width="4" height="4" fill="#2D2D2D"/>
+            <rect x="30" y="38" width="4" height="4" fill="#2D2D2D"/><rect x="46" y="38" width="4" height="4" fill="#FF8C42"/><rect x="62" y="38" width="4" height="4" fill="#2D2D2D"/>
+            <rect x="30" y="54" width="4" height="4" fill="#2D2D2D"/><rect x="38" y="54" width="4" height="4" fill="#2D2D2D"/><rect x="54" y="54" width="4" height="4" fill="#2D2D2D"/>
+            <rect x="30" y="62" width="4" height="4" fill="#2D2D2D"/><rect x="46" y="62" width="4" height="4" fill="#2D2D2D"/><rect x="62" y="62" width="4" height="4" fill="#2D2D2D"/>
+          </svg>
+          <div>
+            <div style="font-size:15px;font-weight:900;color:var(--text-primary);">橘子</div>
+            <div style="font-size:11px;color:var(--text-secondary);margin-top:3px;">扫码了解我的信息</div>
+            <div style="font-size:10px;color:var(--primary);margin-top:3px;">🐾 宠安 PawSafe</div>
+            <div style="font-size:10px;color:var(--text-light);margin-top:2px;font-family:monospace;">PS-2024-00847</div>
+          </div>
+        </div>
+        <button class="btn btn-primary btn-full btn-sm" onclick="showToast('🖨️ 正在准备打印模板…')">
+          🖨️ 生成打印模板 (A4/标签纸)
+        </button>
+      </div>
+
+      <!-- Scan landing preview -->
+      <div class="section-header">
+        <span class="section-title">📱 扫码后的展示效果</span>
+      </div>
+      <div class="scan-landing-preview">
+        <div class="scan-landing-header">
+          <div class="scan-landing-title">🐾 宠安 PawSafe · 宠物信息</div>
+        </div>
+        <div class="scan-landing-main">
+          <div class="scan-photo-row">
+            <div class="scan-photo">🐱</div>
+            <div style="flex:1;">
+              <div style="font-size:18px;font-weight:900;color:var(--text-primary);">橘子</div>
+              <div style="font-size:13px;color:var(--text-secondary);margin-top:4px;">橘猫 · 公 · 2岁 · 已绝育</div>
+              <div style="font-size:12px;color:var(--text-secondary);margin-top:4px;">毛色：橙色条纹，肚皮白色</div>
+              <div style="font-size:12px;color:var(--text-secondary);margin-top:2px;">特征：左耳有白色斑点</div>
+            </div>
+          </div>
+          <div style="background:var(--bg);border-radius:var(--radius);padding:10px;margin-top:10px;font-size:12px;color:var(--text-secondary);">
+            🔒 主人联系方式已隐私保护，请点击下方按钮告知主人
+          </div>
+          <button class="found-btn-preview" onclick="showToast('演示：进入捡到上报流程')">
+            🐾 我捡到了它！通知主人
+          </button>
+        </div>
+      </div>
+
+      <!-- Privacy explanation -->
+      <div class="section-header">
+        <span class="section-title">🛡️ 隐私保护机制</span>
+      </div>
+      <div class="privacy-explain">
+        <div class="privacy-item">
+          <span class="privacy-icon">🔒</span>
+          <div>
+            <div class="privacy-text-title">联系方式默认隐藏</div>
+            <div class="privacy-text-desc">扫码后不会直接显示您的手机号，捡到者无法直接获取您的联系方式</div>
+          </div>
+        </div>
+        <div class="privacy-item">
+          <span class="privacy-icon">📸</span>
+          <div>
+            <div class="privacy-text-title">上传照片才能触发提醒</div>
+            <div class="privacy-text-desc">捡到者需先上传捡到的宠物照片，系统才会向您推送提醒，有效防止骚扰</div>
+          </div>
+        </div>
+        <div class="privacy-item">
+          <span class="privacy-icon">💬</span>
+          <div>
+            <div class="privacy-text-title">主人主动决定是否联系</div>
+            <div class="privacy-text-desc">收到提醒后，由您决定是否通过平台临时匿名渠道与捡到者取得联系</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 2200);
+    }
+    function showPrintModal() {
+      showToast('🖨️ 正在生成打印文件…');
+    }
+  </script>
+</body>
+</html>

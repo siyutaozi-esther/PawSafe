@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+  <title>临时匿名对话 — 宠安 PawSafe</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .chat-header-info {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 16px;
+      background: var(--card-bg);
+      border-bottom: 1px solid var(--border);
+    }
+    .chat-partner-avatar {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: var(--secondary-light);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      flex-shrink: 0;
+      position: relative;
+    }
+    .online-dot {
+      width: 10px;
+      height: 10px;
+      background: var(--success);
+      border-radius: 50%;
+      border: 2px solid white;
+      position: absolute;
+      bottom: 0;
+      right: 0;
+    }
+    .chat-partner-name { font-size: 16px; font-weight: 800; color: var(--text-primary); }
+    .chat-partner-sub { font-size: 12px; color: var(--text-secondary); margin-top: 2px; }
+    .chat-header-actions { margin-left: auto; display: flex; gap: 8px; }
+
+    .chat-messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .chat-messages::-webkit-scrollbar { display: none; }
+
+    .chat-date-divider {
+      text-align: center;
+      font-size: 12px;
+      color: var(--text-light);
+      background: var(--bg);
+      padding: 4px 12px;
+      border-radius: var(--radius-full);
+      align-self: center;
+    }
+
+    .chat-row {
+      display: flex;
+      gap: 8px;
+      align-items: flex-end;
+    }
+    .chat-row.me { flex-direction: row-reverse; }
+    .chat-time { font-size: 11px; color: var(--text-light); margin-bottom: 4px; }
+    .chat-avatar-sm {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      flex-shrink: 0;
+    }
+
+    .chat-photo-msg {
+      width: 160px;
+      height: 120px;
+      border-radius: var(--radius);
+      overflow: hidden;
+      background: var(--primary-ultra-light);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 56px;
+      cursor: pointer;
+    }
+
+    .chat-input-area {
+      background: var(--card-bg);
+      border-top: 1px solid var(--border);
+      padding: 8px 16px 24px;
+      display: flex;
+      gap: 8px;
+      align-items: flex-end;
+      flex-shrink: 0;
+    }
+    .chat-input-box {
+      flex: 1;
+      background: var(--bg);
+      border: 2px solid var(--border);
+      border-radius: 20px;
+      padding: 8px 14px;
+      font-size: 15px;
+      outline: none;
+      max-height: 100px;
+      resize: none;
+      line-height: 1.5;
+      transition: var(--transition);
+    }
+    .chat-input-box:focus { border-color: var(--primary); }
+    .chat-send-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: var(--primary);
+      border: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: var(--transition);
+    }
+    .chat-send-btn:active { transform: scale(0.9); }
+    .chat-extra-btns {
+      display: flex;
+      gap: 4px;
+    }
+    .chat-extra-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: var(--bg);
+      border: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      transition: var(--transition);
+    }
+    .chat-extra-btn:active { background: var(--border); }
+
+    .pet-confirm-card {
+      background: linear-gradient(135deg, var(--primary-ultra-light), #FFE8D6);
+      border: 1px solid var(--primary-light);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin: 4px 0;
+    }
+    .pet-confirm-row { display: flex; align-items: center; gap: 12px; }
+    .pet-confirm-photo { width: 60px; height: 60px; border-radius: var(--radius); background: var(--primary-ultra-light); display: flex; align-items: center; justify-content: center; font-size: 32px; flex-shrink: 0; }
+
+    .filter-tag {
+      background: rgba(255,140,66,0.15);
+      color: var(--primary);
+      padding: 3px 10px;
+      border-radius: var(--radius-full);
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .chat-page {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+    }
+  </style>
+</head>
+<body>
+  <div class="phone-frame" style="height:var(--phone-height);">
+    <div class="status-bar">
+      <span>9:41</span><span style="font-size:18px;">🐾 宠安</span><span>●●●</span>
+    </div>
+
+    <!-- Custom nav for chat -->
+    <div style="background:var(--card-bg);border-bottom:1px solid var(--border);flex-shrink:0;">
+      <!-- Safety banner (forced display) -->
+      <div style="background:#FFF1F0;border-bottom:1px solid #FFD0CC;padding:8px 14px;">
+        <div style="font-size:11px;font-weight:800;color:var(--danger);display:flex;align-items:center;gap:6px;margin-bottom:6px;">
+          🛡️ 安全提醒（请仔细阅读）
+        </div>
+        <div id="safetyBanner" style="font-size:11px;color:#CC2222;line-height:1.6;">
+          • 请核实宠物特征后再约定见面，建议在公共场所交接<br>
+          • 切勿向陌生人转账或透露银行卡、验证码等信息<br>
+          • 如有索要钱财、恐吓等行为，请立即举报
+        </div>
+        <div style="display:flex;justify-content:flex-end;margin-top:4px;">
+          <span style="font-size:11px;color:var(--primary);cursor:pointer;" onclick="toggleSafety()">收起 ↑</span>
+        </div>
+      </div>
+
+      <!-- Chat header info -->
+      <div class="chat-header-info">
+        <a href="match-result.html" style="width:36px;height:36px;display:flex;align-items:center;justify-content:center;border-radius:50%;background:var(--bg);flex-shrink:0;">
+          <svg viewBox="0 0 24 24" fill="none" width="18" height="18"><path d="M15 18l-6-6 6-6" stroke="#333" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </a>
+        <div class="chat-partner-avatar">
+          🐾
+          <div class="online-dot"></div>
+        </div>
+        <div>
+          <div class="chat-partner-name">匿名捡到者</div>
+          <div class="chat-partner-sub">关于「橘子」· 临时安全频道</div>
+        </div>
+        <div class="chat-header-actions">
+          <button class="chat-extra-btn" onclick="showReport()" title="举报">
+            🚨
+          </button>
+          <button class="chat-extra-btn" onclick="showFoundInfo()" title="查看信息">
+            ℹ️
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Chat area -->
+    <div style="flex:1;overflow-y:auto;padding:12px 16px;display:flex;flex-direction:column;gap:14px;" id="chatArea">
+
+      <div class="chat-date-divider">今天 09:38</div>
+
+      <!-- System message -->
+      <div style="background:var(--bg);border-radius:var(--radius);padding:12px 14px;text-align:center;border:1px solid var(--border);">
+        <div style="font-size:12px;color:var(--text-secondary);line-height:1.6;">
+          🔒 <strong>隐私保护中</strong> · 此对话通过宠安平台加密转发<br>
+          双方真实联系方式均已隐藏，聊天记录将保留30天
+        </div>
+      </div>
+
+      <!-- System: match notification -->
+      <div style="align-self:center;">
+        <div style="background:var(--secondary-light);border-radius:var(--radius);padding:10px 14px;max-width:280px;text-align:center;">
+          <div style="font-size:13px;color:var(--secondary);font-weight:700;">🎯 系统消息</div>
+          <div style="font-size:12px;color:var(--text-secondary);margin-top:4px;line-height:1.5;">
+            捡到者确认发现与「橘子」高度相似的宠物，AI匹配相似度 93%。主人已开启临时对话频道。
+          </div>
+        </div>
+      </div>
+
+      <!-- Other: first message -->
+      <div class="chat-row">
+        <div class="chat-avatar-sm" style="background:var(--secondary-light);">🙋</div>
+        <div>
+          <div class="chat-time">09:38</div>
+          <div class="chat-bubble other">
+            您好！我在望京公园南门附近发现了一只橘猫，跟走失帖子里的特征很像，蓝色铃铛，白色肚皮，很亲人 🐱
+          </div>
+        </div>
+      </div>
+
+      <!-- Other: photo -->
+      <div class="chat-row">
+        <div class="chat-avatar-sm" style="background:var(--secondary-light);">🙋</div>
+        <div>
+          <div class="chat-time">09:38</div>
+          <div class="chat-photo-msg" onclick="showToast('查看大图')">
+            🐱
+          </div>
+          <div style="font-size:11px;color:var(--text-light);margin-top:4px;">照片 · 点击查看</div>
+        </div>
+      </div>
+
+      <!-- Me: response -->
+      <div class="chat-row me">
+        <div class="chat-avatar-sm" style="background:var(--primary-ultra-light);">😊</div>
+        <div>
+          <div class="chat-time" style="text-align:right;">09:39</div>
+          <div class="chat-bubble me">
+            太感谢您了！我现在就去！请问方便问一下它现在在哪？🙏
+          </div>
+        </div>
+      </div>
+
+      <!-- Pet confirm card -->
+      <div class="chat-row">
+        <div class="chat-avatar-sm" style="background:var(--secondary-light);">🙋</div>
+        <div style="flex:1;">
+          <div class="chat-time">09:40</div>
+          <div class="pet-confirm-card">
+            <div style="font-size:12px;font-weight:700;color:var(--primary);margin-bottom:8px;">📋 发送宠物信息卡</div>
+            <div class="pet-confirm-row">
+              <div class="pet-confirm-photo">🐱</div>
+              <div style="flex:1;">
+                <div style="font-size:15px;font-weight:800;">橘猫·蓝铃铛</div>
+                <div style="font-size:12px;color:var(--text-secondary);margin-top:3px;">📍 望京公园南门内侧草坪</div>
+                <div style="font-size:12px;color:var(--text-secondary);margin-top:2px;">⏰ 现在正在这里</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Other: more info -->
+      <div class="chat-row">
+        <div class="chat-avatar-sm" style="background:var(--secondary-light);">🙋</div>
+        <div>
+          <div class="chat-time">09:40</div>
+          <div class="chat-bubble other">
+            它在公园里，我暂时把它放在我包里了，等您来。我在南门进去右转的长椅那 😊
+          </div>
+        </div>
+      </div>
+
+      <!-- Me: response -->
+      <div class="chat-row me">
+        <div class="chat-avatar-sm" style="background:var(--primary-ultra-light);">😊</div>
+        <div>
+          <div class="chat-time" style="text-align:right;">09:41</div>
+          <div class="chat-bubble me">
+            好的！我10分钟内到！真的太谢谢您了 😭❤️
+          </div>
+        </div>
+      </div>
+
+      <!-- Filter blocked message -->
+      <div style="align-self:center;">
+        <div style="background:#FFF1F0;border:1px solid #FFB3B3;border-radius:var(--radius);padding:8px 14px;max-width:260px;text-align:center;">
+          <div style="font-size:11px;color:var(--danger);font-weight:700;">🚫 系统过滤</div>
+          <div style="font-size:11px;color:var(--text-secondary);margin-top:3px;">检测到可能的敏感内容，消息已屏蔽</div>
+        </div>
+      </div>
+
+      <div class="chat-date-divider">09:42 · 现在</div>
+
+      <!-- Typing indicator -->
+      <div class="chat-row" id="typingIndicator" style="display:none;">
+        <div class="chat-avatar-sm" style="background:var(--secondary-light);">🙋</div>
+        <div style="background:var(--card-bg);border-radius:18px;border-bottom-left-radius:4px;padding:10px 14px;box-shadow:var(--shadow);">
+          <div class="ai-loading-dots">
+            <span style="background:var(--text-light);"></span>
+            <span style="background:var(--text-light);"></span>
+            <span style="background:var(--text-light);"></span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Input area -->
+    <div class="chat-input-area">
+      <div class="chat-extra-btns">
+        <button class="chat-extra-btn" onclick="sendPhoto()" title="发图片">📷</button>
+        <button class="chat-extra-btn" onclick="showToast('更多功能')" title="更多">➕</button>
+      </div>
+      <textarea class="chat-input-box" id="msgInput" placeholder="发送消息…" rows="1" oninput="autoResize(this)"></textarea>
+      <button class="chat-send-btn" onclick="sendMessage()">
+        <svg viewBox="0 0 24 24" fill="none" width="18" height="18"><path d="M22 2L11 13M22 2L15 22 11 13 2 9l20-7z" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+    </div>
+
+    <!-- Found! Button -->
+    <div style="background:var(--card-bg);padding:10px 16px 20px;border-top:1px solid var(--border);flex-shrink:0;">
+      <a href="found-success.html" class="btn btn-success btn-full">
+        🎉 宠物已找回！点击关闭此对话
+      </a>
+    </div>
+  </div>
+
+  <!-- Report modal -->
+  <div class="modal-overlay" id="reportModal" onclick="closeModal('reportModal')">
+    <div class="modal-sheet" onclick="event.stopPropagation()">
+      <div class="modal-handle"></div>
+      <div class="modal-title">🚨 举报此用户</div>
+      <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:16px;">
+        <div class="report-option" onclick="selectReport(this)" style="padding:12px 16px;background:var(--bg);border-radius:var(--radius);border:2px solid transparent;cursor:pointer;font-size:14px;">
+          💰 索要钱财/勒索
+        </div>
+        <div class="report-option" onclick="selectReport(this)" style="padding:12px 16px;background:var(--bg);border-radius:var(--radius);border:2px solid transparent;cursor:pointer;font-size:14px;">
+          😠 恐吓/威胁
+        </div>
+        <div class="report-option" onclick="selectReport(this)" style="padding:12px 16px;background:var(--bg);border-radius:var(--radius);border:2px solid transparent;cursor:pointer;font-size:14px;">
+          🤮 骚扰/不当内容
+        </div>
+        <div class="report-option" onclick="selectReport(this)" style="padding:12px 16px;background:var(--bg);border-radius:var(--radius);border:2px solid transparent;cursor:pointer;font-size:14px;">
+          🐾 不是走失的宠物（诈骗）
+        </div>
+        <div class="report-option" onclick="selectReport(this)" style="padding:12px 16px;background:var(--bg);border-radius:var(--radius);border:2px solid transparent;cursor:pointer;font-size:14px;">
+          📝 其他违规行为
+        </div>
+      </div>
+      <button class="btn btn-danger btn-full" onclick="submitReport()">提交举报</button>
+      <button class="btn btn-secondary btn-full" style="margin-top:8px;" onclick="closeModal('reportModal')">取消</button>
+    </div>
+  </div>
+
+  <!-- Found info modal -->
+  <div class="modal-overlay" id="foundInfoModal" onclick="closeModal('foundInfoModal')">
+    <div class="modal-sheet" onclick="event.stopPropagation()">
+      <div class="modal-handle"></div>
+      <div class="modal-title">📋 上报信息</div>
+      <div style="background:var(--bg);border-radius:var(--radius);padding:14px;margin-bottom:16px;">
+        <div class="info-row">
+          <span class="info-row-label">发现时间</span>
+          <span class="info-row-value">今天 09:30</span>
+        </div>
+        <div class="info-row">
+          <span class="info-row-label">发现地点</span>
+          <span class="info-row-value">望京公园南门附近</span>
+        </div>
+        <div class="info-row">
+          <span class="info-row-label">宠物状态</span>
+          <span class="info-row-value">健康，比较亲人</span>
+        </div>
+        <div class="info-row">
+          <span class="info-row-label">AI匹配度</span>
+          <span class="info-row-value" style="color:var(--success);font-weight:800;">93%</span>
+        </div>
+        <div class="info-row">
+          <span class="info-row-label">当前状态</span>
+          <span class="info-row-value">可暂时照看</span>
+        </div>
+      </div>
+      <button class="btn btn-secondary btn-full" onclick="closeModal('foundInfoModal')">关闭</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    let safetyExpanded = true;
+    function toggleSafety() {
+      const banner = document.getElementById('safetyBanner');
+      if (safetyExpanded) {
+        banner.style.display = 'none';
+        document.querySelector('[onclick="toggleSafety()"]').textContent = '展开 ↓';
+      } else {
+        banner.style.display = 'block';
+        document.querySelector('[onclick="toggleSafety()"]').textContent = '收起 ↑';
+      }
+      safetyExpanded = !safetyExpanded;
+    }
+
+    function sendMessage() {
+      const input = document.getElementById('msgInput');
+      const text = input.value.trim();
+      if (!text) return;
+
+      // Check for sensitive content
+      const sensitive = ['转账', '支付宝', '微信支付', '银行卡', '验证码', '红包'];
+      const hasSensitive = sensitive.some(s => text.includes(s));
+
+      if (hasSensitive) {
+        showToast('🚫 消息含敏感词，已被系统拦截');
+        input.value = '';
+        return;
+      }
+
+      const chatArea = document.getElementById('chatArea');
+      const row = document.createElement('div');
+      row.className = 'chat-row me';
+      row.innerHTML = `
+        <div class="chat-avatar-sm" style="background:var(--primary-ultra-light);">😊</div>
+        <div>
+          <div class="chat-time" style="text-align:right;">刚刚</div>
+          <div class="chat-bubble me">${text}</div>
+        </div>
+      `;
+      // Insert before typing indicator or at end
+      chatArea.appendChild(row);
+      input.value = '';
+      input.style.height = 'auto';
+
+      // Scroll to bottom
+      chatArea.scrollTop = chatArea.scrollHeight;
+
+      // Auto reply
+      setTimeout(() => {
+        const typing = document.getElementById('typingIndicator');
+        if (typing) { typing.style.display = 'flex'; chatArea.scrollTop = chatArea.scrollHeight; }
+        setTimeout(() => {
+          if (typing) typing.style.display = 'none';
+          const replyRow = document.createElement('div');
+          replyRow.className = 'chat-row';
+          replyRow.innerHTML = `
+            <div class="chat-avatar-sm" style="background:var(--secondary-light);">🙋</div>
+            <div>
+              <div class="chat-time">刚刚</div>
+              <div class="chat-bubble other">好的，我在等您 😊</div>
+            </div>
+          `;
+          chatArea.appendChild(replyRow);
+          chatArea.scrollTop = chatArea.scrollHeight;
+        }, 1500);
+      }, 800);
+    }
+
+    function sendPhoto() {
+      const chatArea = document.getElementById('chatArea');
+      const row = document.createElement('div');
+      row.className = 'chat-row me';
+      row.innerHTML = `
+        <div class="chat-avatar-sm" style="background:var(--primary-ultra-light);">😊</div>
+        <div>
+          <div class="chat-time" style="text-align:right;">刚刚</div>
+          <div class="chat-photo-msg" style="background:linear-gradient(135deg,var(--primary-ultra-light),#FFE0CC);">🐱</div>
+          <div style="font-size:11px;color:var(--text-light);margin-top:4px;text-align:right;">照片 · 已发送</div>
+        </div>
+      `;
+      chatArea.appendChild(row);
+      chatArea.scrollTop = chatArea.scrollHeight;
+      showToast('📷 照片已发送');
+    }
+
+    function autoResize(el) {
+      el.style.height = 'auto';
+      el.style.height = Math.min(el.scrollHeight, 100) + 'px';
+    }
+
+    function showReport() { document.getElementById('reportModal').classList.add('show'); }
+    function showFoundInfo() { document.getElementById('foundInfoModal').classList.add('show'); }
+    function closeModal(id) { document.getElementById(id).classList.remove('show'); }
+
+    function selectReport(el) {
+      document.querySelectorAll('.report-option').forEach(o => {
+        o.style.borderColor = 'transparent';
+        o.style.background = 'var(--bg)';
+      });
+      el.style.borderColor = 'var(--danger)';
+      el.style.background = '#FFF1F0';
+    }
+
+    function submitReport() {
+      closeModal('reportModal');
+      showToast('🚨 举报已提交，系统将在24小时内处理');
+    }
+
+    document.getElementById('msgInput').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        sendMessage();
+      }
+    });
+
+    // Scroll to bottom on load
+    window.addEventListener('load', () => {
+      const chatArea = document.getElementById('chatArea');
+      chatArea.scrollTop = chatArea.scrollHeight;
+    });
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 2500);
+    }
+  </script>
+</body>
+</html>

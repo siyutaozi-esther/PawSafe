@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+  <title>匹配结果 — 宠安 PawSafe</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .match-hero {
+      background: linear-gradient(160deg, var(--secondary) 0%, #3DB8B0 100%);
+      padding: 20px;
+      color: white;
+      text-align: center;
+    }
+    .match-hero-title { font-size: 20px; font-weight: 900; }
+    .match-hero-sub { font-size: 13px; opacity: 0.9; margin-top: 4px; }
+
+    .comparison-card {
+      background: var(--card-bg);
+      border-radius: var(--radius-lg);
+      margin: 12px 16px;
+      overflow: hidden;
+      box-shadow: var(--shadow-md);
+    }
+    .comparison-header {
+      background: linear-gradient(135deg, #F6FFED, #E8FBE8);
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .comparison-header-title { font-size: 14px; font-weight: 800; color: var(--success); }
+    .comparison-body {
+      padding: 16px;
+    }
+    .comparison-row {
+      display: flex;
+      gap: 12px;
+      align-items: stretch;
+    }
+    .comparison-col {
+      flex: 1;
+      background: var(--bg);
+      border-radius: var(--radius);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .comparison-col-title { font-size: 12px; font-weight: 700; color: var(--text-secondary); text-align: center; }
+    .comparison-photo {
+      width: 100%;
+      aspect-ratio: 1;
+      border-radius: var(--radius);
+      background: var(--primary-ultra-light);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 50px;
+    }
+    .comparison-vs {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      gap: 4px;
+      padding: 0 4px;
+    }
+    .comparison-score {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--success), #40C057);
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 900;
+      box-shadow: 0 4px 12px rgba(82,196,26,0.4);
+    }
+    .comparison-vs-label { font-size: 11px; color: var(--text-light); }
+
+    .feature-match {
+      margin-top: 12px;
+    }
+    .feature-match-title { font-size: 13px; font-weight: 700; color: var(--text-primary); margin-bottom: 8px; }
+    .feature-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .feature-row:last-child { border-bottom: none; }
+    .feature-icon { font-size: 14px; flex-shrink: 0; }
+    .feature-label { font-size: 13px; color: var(--text-secondary); flex: 1; }
+    .feature-match-badge {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: var(--radius-full);
+    }
+    .feature-match-badge.match { background: #F6FFED; color: var(--success); }
+    .feature-match-badge.partial { background: #FFF7E6; color: var(--warning); }
+
+    .match-list-item {
+      background: var(--card-bg);
+      border-radius: var(--radius);
+      margin: 8px 16px;
+      padding: 14px;
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      box-shadow: var(--shadow);
+      cursor: pointer;
+      transition: var(--transition);
+      border: 2px solid transparent;
+    }
+    .match-list-item:active { transform: scale(0.98); }
+    .match-list-item.confirmed { border-color: var(--success); }
+
+    .action-row {
+      display: flex;
+      gap: 8px;
+      padding: 12px 16px 8px;
+    }
+  </style>
+</head>
+<body>
+  <div class="phone-frame">
+    <div class="status-bar">
+      <span>9:41</span><span style="font-size:18px;">🐾 宠安</span><span>●●●</span>
+    </div>
+    <div class="nav-bar">
+      <a href="found-report.html" class="nav-back">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M15 18l-6-6 6-6" stroke="#333" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </a>
+      <div class="nav-title">🤖 AI匹配结果</div>
+    </div>
+
+    <div class="page-content">
+
+      <div class="match-hero">
+        <div class="match-hero-title">🎯 找到 2 条可能匹配</div>
+        <div class="match-hero-sub">AI已分析宠物特征，为您筛选相似度最高的走失记录</div>
+      </div>
+
+      <!-- Top match comparison -->
+      <div class="section-header">
+        <span class="section-title" style="display:flex;align-items:center;gap:6px;">
+          <span style="background:var(--success);color:white;font-size:11px;padding:2px 8px;border-radius:var(--radius-full);">最高匹配</span>
+          相似度 93%
+        </span>
+      </div>
+
+      <div class="comparison-card">
+        <div class="comparison-header">
+          <span>✅</span>
+          <span class="comparison-header-title">高度相似！特征高度吻合</span>
+          <div style="margin-left:auto;background:var(--success);color:white;padding:3px 10px;border-radius:var(--radius-full);font-size:13px;font-weight:800;">93%</div>
+        </div>
+        <div class="comparison-body">
+          <div class="comparison-row">
+            <div class="comparison-col">
+              <div class="comparison-col-title">📸 您上传的宠物</div>
+              <div class="comparison-photo">🐱</div>
+              <div style="font-size:12px;color:var(--text-secondary);text-align:center;">橙色虎斑猫<br>朝阳区望京</div>
+            </div>
+            <div class="comparison-vs">
+              <div class="comparison-score">93%</div>
+              <div class="comparison-vs-label">相似度</div>
+            </div>
+            <div class="comparison-col">
+              <div class="comparison-col-title">🚨 走失宠物「橘子」</div>
+              <div class="comparison-photo" style="background:linear-gradient(135deg,#FFE8D6,var(--primary-ultra-light));">😸</div>
+              <div style="font-size:12px;color:var(--text-secondary);text-align:center;">橘猫 · 橙色虎斑<br>2小时前走失</div>
+            </div>
+          </div>
+
+          <!-- Feature comparison -->
+          <div class="feature-match">
+            <div class="feature-match-title">特征对比</div>
+            <div class="feature-row">
+              <span class="feature-icon">🎨</span>
+              <span class="feature-label">毛色：橙色虎斑</span>
+              <span class="feature-match-badge match">✓ 吻合</span>
+            </div>
+            <div class="feature-row">
+              <span class="feature-icon">🐾</span>
+              <span class="feature-label">品种：橘猫</span>
+              <span class="feature-match-badge match">✓ 吻合</span>
+            </div>
+            <div class="feature-row">
+              <span class="feature-icon">⚖️</span>
+              <span class="feature-label">体型：中型</span>
+              <span class="feature-match-badge match">✓ 吻合</span>
+            </div>
+            <div class="feature-row">
+              <span class="feature-icon">🔵</span>
+              <span class="feature-label">铃铛：蓝色</span>
+              <span class="feature-match-badge match">✓ 吻合</span>
+            </div>
+            <div class="feature-row">
+              <span class="feature-icon">📍</span>
+              <span class="feature-label">距走失点：约0.6km</span>
+              <span class="feature-match-badge match">✓ 合理</span>
+            </div>
+            <div class="feature-row">
+              <span class="feature-icon">⏰</span>
+              <span class="feature-label">时间差：2小时</span>
+              <span class="feature-match-badge partial">~ 相近</span>
+            </div>
+          </div>
+
+          <div class="alert alert-success" style="margin:12px 0 0;padding:10px 14px;">
+            <span class="alert-icon">🤖</span>
+            <div class="alert-text">AI综合分析：该宠物有 <strong>93% 概率</strong> 是走失的「橘子」，建议主动确认。</div>
+          </div>
+
+          <div style="display:flex;gap:8px;margin-top:12px;">
+            <a href="lost-detail.html" class="btn btn-secondary btn-sm" style="flex:1;">查看走失信息</a>
+            <button class="btn btn-success btn-sm" style="flex:1;" onclick="confirmMatch()">就是它！通知主人</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Second match -->
+      <div class="section-header">
+        <span class="section-title">其他可能匹配</span>
+      </div>
+
+      <div class="match-list-item" onclick="expandMatch(this)">
+        <div style="width:64px;height:64px;border-radius:var(--radius);background:var(--primary-ultra-light);display:flex;align-items:center;justify-content:center;font-size:36px;flex-shrink:0;">🐱</div>
+        <div style="flex:1;">
+          <div style="font-size:16px;font-weight:800;color:var(--text-primary);">小橘</div>
+          <div style="font-size:12px;color:var(--text-secondary);margin-top:3px;">橘猫 · 朝阳区 · 3天前走失</div>
+          <div style="font-size:12px;color:var(--text-secondary);margin-top:3px;">📍 走失地点距离：约1.5km</div>
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:center;gap:4px;">
+          <div style="width:48px;height:48px;border-radius:50%;background:#FFF7E6;border:2px solid var(--warning);display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800;color:var(--warning);">71%</div>
+          <span style="font-size:10px;color:var(--text-light);">相似度</span>
+        </div>
+      </div>
+
+      <!-- Browse manually -->
+      <div class="section-header">
+        <span class="section-title">🔍 手动浏览走失列表</span>
+      </div>
+
+      <div class="alert alert-info" style="margin-bottom:8px;">
+        <span class="alert-icon">💡</span>
+        <div class="alert-text">AI匹配仅供参考，您也可以手动浏览附近走失宠物列表，自行对比照片确认。</div>
+      </div>
+
+      <a href="nearby-lost.html" class="btn btn-outline btn-full" style="margin:0 16px 16px;width:calc(100%-32px);">
+        📋 浏览附近全部走失记录
+      </a>
+
+      <!-- Safety reminder -->
+      <div class="safety-banner">
+        <div class="safety-banner-title">🛡️ 安全提醒</div>
+        <div class="safety-banner-item">核实宠物特征后再与主人取得联系，建议在公共场所交接</div>
+        <div class="safety-banner-item">主人通过平台联系您时，请确认宠物特征信息一致</div>
+        <div class="safety-banner-item">交接时可要求主人出示宠物更多照片或视频作为证明</div>
+      </div>
+
+      <div style="height:16px;"></div>
+
+    </div>
+  </div>
+
+  <!-- Confirm match modal -->
+  <div class="modal-overlay" id="confirmModal">
+    <div class="modal-sheet" onclick="event.stopPropagation()">
+      <div class="modal-handle"></div>
+      <div class="modal-title">确认匹配</div>
+      <div style="text-align:center;font-size:14px;color:var(--text-secondary);line-height:1.7;margin-bottom:20px;">
+        您确认这只宠物就是走失的「橘子」吗？<br>
+        确认后系统将立即通知主人，主人可选择通过平台匿名联系您。
+      </div>
+      <div style="background:var(--bg);border-radius:var(--radius);padding:14px 16px;margin-bottom:16px;">
+        <div style="font-size:13px;color:var(--text-secondary);line-height:1.7;">
+          🔒 <strong>隐私保护：</strong>确认后，您的联系方式仍处于保护状态，主人需通过平台匿名渠道才能联系您。
+        </div>
+      </div>
+      <div style="display:flex;gap:10px;">
+        <button class="btn btn-secondary" style="flex:1;" onclick="closeModal('confirmModal')">再想想</button>
+        <a href="chat.html" class="btn btn-success" style="flex:1;" onclick="closeModal('confirmModal')">✅ 确认，通知主人</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    function confirmMatch() {
+      document.getElementById('confirmModal').classList.add('show');
+    }
+    function closeModal(id) { document.getElementById(id).classList.remove('show'); }
+    function expandMatch(el) { showToast('查看「小橘」详情…'); }
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 2200);
+    }
+  </script>
+</body>
+</html>

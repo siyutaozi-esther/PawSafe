@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+  <title>橘子的档案 — 宠安 PawSafe</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .pet-photo-hero {
+      position: relative;
+      height: 260px;
+      background: linear-gradient(135deg, #FFE8D6, var(--primary-ultra-light));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .pet-photo-hero-emoji { font-size: 120px; }
+    .pet-photo-hero-overlay {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: linear-gradient(transparent, rgba(0,0,0,0.5));
+      padding: 20px 16px 12px;
+    }
+    .pet-photo-hero-name { font-size: 28px; font-weight: 900; color: white; }
+    .pet-photo-hero-sub { font-size: 14px; color: rgba(255,255,255,0.85); margin-top: 2px; }
+
+    .thumbnail-row {
+      display: flex;
+      gap: 6px;
+      padding: 10px 16px;
+      overflow-x: auto;
+    }
+    .thumbnail-row::-webkit-scrollbar { display: none; }
+    .thumbnail {
+      width: 56px;
+      height: 56px;
+      border-radius: 10px;
+      background: var(--primary-ultra-light);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      flex-shrink: 0;
+      cursor: pointer;
+      border: 2px solid transparent;
+      transition: var(--transition);
+    }
+    .thumbnail.active { border-color: var(--primary); }
+
+    .action-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 10px;
+      padding: 12px 16px;
+    }
+    .action-btn-sm {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      background: var(--card-bg);
+      border-radius: var(--radius);
+      padding: 12px 8px;
+      cursor: pointer;
+      box-shadow: var(--shadow);
+      text-decoration: none;
+      transition: var(--transition);
+    }
+    .action-btn-sm:active { transform: scale(0.95); }
+    .action-btn-sm-icon { font-size: 24px; }
+    .action-btn-sm-label { font-size: 12px; font-weight: 600; color: var(--text-secondary); text-align: center; }
+
+    .health-record {
+      background: var(--card-bg);
+      border-radius: var(--radius);
+      margin: 0 16px 12px;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+    .health-record-header {
+      background: linear-gradient(135deg, #F6FFED, #E8FBE8);
+      padding: 12px 16px;
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--success);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .health-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    .health-item:last-child { border-bottom: none; }
+    .health-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      flex-shrink: 0;
+    }
+    .health-label { font-size: 14px; font-weight: 600; color: var(--text-primary); }
+    .health-value { font-size: 12px; color: var(--text-secondary); margin-top: 2px; }
+    .health-status { margin-left: auto; flex-shrink: 0; }
+  </style>
+</head>
+<body>
+  <div class="phone-frame">
+    <div class="status-bar">
+      <span>9:41</span><span style="font-size:18px;">🐾 宠安</span><span>●●●</span>
+    </div>
+    <div class="nav-bar" style="position:absolute;top:36px;left:0;right:0;background:transparent;border-bottom:none;z-index:10;">
+      <a href="pet-profile.html" class="nav-back" style="background:rgba(255,255,255,0.8);">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M15 18l-6-6 6-6" stroke="#333" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </a>
+      <div style="flex:1;"></div>
+      <a href="add-pet.html" class="nav-action" style="background:rgba(255,255,255,0.8);border-radius:20px;padding:6px 12px;">编辑</a>
+    </div>
+
+    <div class="page-content" style="padding-bottom:120px;">
+
+      <!-- Photo hero -->
+      <div class="pet-photo-hero">
+        <div class="pet-photo-hero-emoji">🐱</div>
+        <div class="pet-photo-hero-overlay">
+          <div class="pet-photo-hero-name">橘子</div>
+          <div class="pet-photo-hero-sub">橘猫 · 公 · 2岁 · PS-2024-00847</div>
+        </div>
+      </div>
+
+      <!-- Thumbnail row -->
+      <div class="thumbnail-row">
+        <div class="thumbnail active">🐱</div>
+        <div class="thumbnail">😸</div>
+        <div class="thumbnail">🐱</div>
+        <div class="thumbnail photo-add" style="border:2px dashed var(--border);" onclick="showToast('添加照片')">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M12 8v8M8 12h8" stroke="#ccc" stroke-width="2" stroke-linecap="round"/></svg>
+        </div>
+      </div>
+
+      <!-- Action grid -->
+      <div class="action-grid">
+        <a href="qr-code.html" class="action-btn-sm">
+          <span class="action-btn-sm-icon">📱</span>
+          <span class="action-btn-sm-label">防走失<br>二维码</span>
+        </a>
+        <a href="lost-publish.html" class="action-btn-sm">
+          <span class="action-btn-sm-icon">🚨</span>
+          <span class="action-btn-sm-label">走失<br>求助</span>
+        </a>
+        <a href="ai-poster.html" class="action-btn-sm">
+          <span class="action-btn-sm-icon">🤖</span>
+          <span class="action-btn-sm-label">AI生成<br>海报</span>
+        </a>
+      </div>
+
+      <!-- Basic info -->
+      <div style="font-size:14px;font-weight:700;color:var(--text-secondary);padding:4px 16px 8px;">📋 基本信息</div>
+      <div class="info-block">
+        <div class="info-row"><span class="info-row-label">宠物昵称</span><span class="info-row-value">橘子</span></div>
+        <div class="info-row"><span class="info-row-label">品种</span><span class="info-row-value">橘猫（中华田园猫）</span></div>
+        <div class="info-row"><span class="info-row-label">性别</span><span class="info-row-value">公 ♂</span></div>
+        <div class="info-row"><span class="info-row-label">年龄</span><span class="info-row-value">约2岁</span></div>
+        <div class="info-row"><span class="info-row-label">体重</span><span class="info-row-value">约4.5 kg</span></div>
+        <div class="info-row"><span class="info-row-label">绝育状态</span><span class="info-row-value">✅ 已绝育</span></div>
+        <div class="info-row" style="border-bottom:none;"><span class="info-row-label">唯一编号</span><span class="info-row-value" style="font-family:monospace;color:var(--primary);">PS-2024-00847</span></div>
+      </div>
+
+      <!-- Features -->
+      <div style="font-size:14px;font-weight:700;color:var(--text-secondary);padding:8px 16px;">🎨 外观特征</div>
+      <div class="card" style="margin-top:0;">
+        <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
+          <span class="badge badge-primary">橙色虎斑</span>
+          <span class="badge badge-secondary">白色肚皮</span>
+          <span class="badge" style="background:#F0F5FF;color:#1890FF;">左耳白斑</span>
+          <span class="badge" style="background:#FFF7E6;color:var(--warning);">蓝色铃铛</span>
+        </div>
+        <div style="font-size:14px;color:var(--text-secondary);line-height:1.7;">
+          橙色虎斑纹路，腹部和胸口为白色，左耳有一块白色斑点，右前腿有淡淡棕色胎记。戴蓝色小铃铛。性格粘人，会主动靠近陌生人，喜欢被摸耳朵。
+        </div>
+      </div>
+
+      <!-- Health record -->
+      <div style="font-size:14px;font-weight:700;color:var(--text-secondary);padding:8px 16px;">💊 健康记录</div>
+      <div class="health-record">
+        <div class="health-record-header">🏥 健康状态良好</div>
+        <div class="health-item">
+          <div class="health-icon" style="background:#E6FFFB;">💉</div>
+          <div>
+            <div class="health-label">疫苗接种</div>
+            <div class="health-value">四联疫苗 · 2025年10月接种</div>
+          </div>
+          <div class="health-status"><span class="badge badge-success">有效</span></div>
+        </div>
+        <div class="health-item">
+          <div class="health-icon" style="background:#F6FFED;">✂️</div>
+          <div>
+            <div class="health-label">绝育手术</div>
+            <div class="health-value">2024年3月完成</div>
+          </div>
+          <div class="health-status"><span class="badge badge-success">已完成</span></div>
+        </div>
+        <div class="health-item">
+          <div class="health-icon" style="background:var(--primary-ultra-light);">🐛</div>
+          <div>
+            <div class="health-label">驱虫记录</div>
+            <div class="health-value">内外驱虫 · 2026年4月</div>
+          </div>
+          <div class="health-status"><span class="badge badge-success">有效</span></div>
+        </div>
+        <div class="health-item" style="border-bottom:none;">
+          <div class="health-icon" style="background:#F0F5FF;">🏷️</div>
+          <div>
+            <div class="health-label">芯片植入</div>
+            <div class="health-value">未植入芯片</div>
+          </div>
+          <div class="health-status"><span class="badge badge-warning">建议做</span></div>
+        </div>
+      </div>
+
+      <!-- Privacy settings -->
+      <div style="font-size:14px;font-weight:700;color:var(--text-secondary);padding:8px 16px;">🔒 隐私设置</div>
+      <div style="background:var(--card-bg);border-radius:var(--radius);margin:0 16px 16px;overflow:hidden;box-shadow:var(--shadow);">
+        <div class="switch-row" style="margin:0;border-radius:0;">
+          <div>
+            <div class="switch-label">扫码显示宠物信息</div>
+            <div class="switch-desc">陌生人扫码可看到基本信息</div>
+          </div>
+          <div class="switch on" id="s1" onclick="this.classList.toggle('on')"></div>
+        </div>
+        <div style="height:1px;background:var(--border);margin:0 16px;"></div>
+        <div class="switch-row" style="margin:0;border-radius:0;">
+          <div>
+            <div class="switch-label">公开联系方式</div>
+            <div class="switch-desc">扫码后直接显示电话号码</div>
+          </div>
+          <div class="switch" id="s2" onclick="this.classList.toggle('on')"></div>
+        </div>
+        <div style="height:1px;background:var(--border);margin:0 16px;"></div>
+        <div class="switch-row" style="margin:0;border-radius:0;border-radius:0 0 var(--radius) var(--radius);">
+          <div>
+            <div class="switch-label">走失匹配提醒</div>
+            <div class="switch-desc">有人上报相似宠物时通知</div>
+          </div>
+          <div class="switch on" id="s3" onclick="this.classList.toggle('on')"></div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Sticky bottom actions -->
+    <div style="position:sticky;bottom:0;background:var(--card-bg);border-top:1px solid var(--border);padding:12px 16px 24px;display:flex;gap:10px;">
+      <a href="qr-code.html" class="btn btn-primary" style="flex:1;">
+        📱 查看二维码
+      </a>
+      <a href="lost-publish.html" class="btn btn-danger" style="flex:1;">
+        🚨 走失求助
+      </a>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 2200);
+    }
+  </script>
+</body>
+</html>

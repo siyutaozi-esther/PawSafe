@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+  <title>消息中心 — 宠安 PawSafe</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .msg-card {
+      display: flex;
+      gap: 12px;
+      padding: 14px 16px;
+      background: var(--card-bg);
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+      transition: var(--transition);
+      text-decoration: none;
+      position: relative;
+    }
+    .msg-card:active { background: var(--bg); }
+    .msg-avatar {
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      flex-shrink: 0;
+      position: relative;
+    }
+    .msg-unread-dot {
+      width: 10px;
+      height: 10px;
+      background: var(--danger);
+      border-radius: 50%;
+      border: 2px solid white;
+      position: absolute;
+      top: 0;
+      right: 0;
+    }
+    .msg-content { flex: 1; overflow: hidden; }
+    .msg-header { display: flex; align-items: center; justify-content: space-between; }
+    .msg-name { font-size: 15px; font-weight: 700; color: var(--text-primary); }
+    .msg-time { font-size: 12px; color: var(--text-light); flex-shrink: 0; }
+    .msg-preview { font-size: 13px; color: var(--text-secondary); margin-top: 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .msg-badge { font-size: 11px; background: var(--danger); color: white; border-radius: var(--radius-full); padding: 1px 7px; font-weight: 700; flex-shrink: 0; }
+
+    .system-msg {
+      display: flex;
+      gap: 12px;
+      padding: 12px 16px;
+      background: linear-gradient(135deg, #FFF7E6, #FFF3E0);
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+    }
+    .system-msg-icon {
+      width: 50px;
+      height: 50px;
+      background: var(--primary);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      flex-shrink: 0;
+    }
+    .system-msg-content { flex: 1; }
+    .system-msg-title { font-size: 15px; font-weight: 800; color: var(--primary); }
+    .system-msg-text { font-size: 13px; color: var(--text-secondary); margin-top: 4px; line-height: 1.5; }
+    .system-msg-time { font-size: 11px; color: var(--text-light); margin-top: 4px; }
+
+    .notification-item {
+      display: flex;
+      gap: 10px;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+      transition: var(--transition);
+    }
+    .notification-item:active { background: var(--bg); }
+    .notif-icon-circle {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      flex-shrink: 0;
+    }
+    .notif-text { flex: 1; }
+    .notif-title { font-size: 14px; font-weight: 600; color: var(--text-primary); line-height: 1.5; }
+    .notif-time { font-size: 11px; color: var(--text-light); margin-top: 3px; }
+  </style>
+</head>
+<body>
+  <div class="phone-frame">
+    <div class="status-bar">
+      <span>9:41</span><span style="font-size:18px;">🐾 宠安</span><span>●●●</span>
+    </div>
+    <div class="nav-bar">
+      <a href="index.html" class="nav-back">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M15 18l-6-6 6-6" stroke="#333" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </a>
+      <div class="nav-title">💬 消息中心</div>
+      <div class="nav-action" onclick="showToast('已全部标记已读')">全部已读</div>
+    </div>
+
+    <div class="page-content">
+
+      <!-- Tab switcher -->
+      <div class="tab-switcher">
+        <div class="tab-switch-item active" onclick="switchTab(this,'chat')">💬 对话</div>
+        <div class="tab-switch-item" onclick="switchTab(this,'notif')">🔔 通知</div>
+        <div class="tab-switch-item" onclick="switchTab(this,'system')">📢 系统</div>
+      </div>
+
+      <!-- Chat tab -->
+      <div id="chatTab">
+
+        <!-- Active chat: match found -->
+        <a href="chat.html" class="msg-card">
+          <div class="msg-avatar" style="background:var(--secondary-light);">
+            🙋
+            <div class="msg-unread-dot"></div>
+          </div>
+          <div class="msg-content">
+            <div class="msg-header">
+              <span class="msg-name">匿名捡到者</span>
+              <span class="msg-time">刚刚</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:6px;margin-top:2px;">
+              <span class="badge badge-success" style="font-size:10px;padding:1px 6px;">橘子 · 93%匹配</span>
+            </div>
+            <div class="msg-preview">好的，我在等您 😊</div>
+          </div>
+          <div class="msg-badge">2</div>
+        </a>
+
+        <div style="background:var(--bg);height:8px;"></div>
+
+        <!-- Past chats (resolved) -->
+        <div class="msg-card" style="opacity:0.65;" onclick="showToast('此对话已关闭（已找回）')">
+          <div class="msg-avatar" style="background:var(--primary-ultra-light);">🐱</div>
+          <div class="msg-content">
+            <div class="msg-header">
+              <span class="msg-name">关于「豆豆」的对话</span>
+              <span class="msg-time">3天前</span>
+            </div>
+            <div class="msg-preview" style="color:var(--success);">✅ 已找回 · 对话已关闭</div>
+          </div>
+        </div>
+
+        <div style="padding:20px 16px;text-align:center;">
+          <div style="font-size:13px;color:var(--text-light);">每次匹配确认后，才会开启临时对话频道</div>
+        </div>
+
+      </div>
+
+      <!-- Notification tab (hidden) -->
+      <div id="notifTab" style="display:none;">
+
+        <!-- Match notification -->
+        <a href="match-result.html" class="notification-item">
+          <div class="notif-icon-circle" style="background:var(--secondary-light);">🎯</div>
+          <div class="notif-text">
+            <div class="notif-title"><strong>橘子</strong>有新的匹配！捡到者上传了照片，AI相似度 <strong style="color:var(--success);">93%</strong></div>
+            <div class="notif-time">2小时前 · 点击查看匹配结果</div>
+          </div>
+          <div class="msg-badge">1</div>
+        </a>
+
+        <a href="chat.html" class="notification-item">
+          <div class="notif-icon-circle" style="background:var(--primary-ultra-light);">💬</div>
+          <div class="notif-text">
+            <div class="notif-title">捡到者已通过平台发送消息，请及时回复</div>
+            <div class="notif-time">1小时前</div>
+          </div>
+          <div class="msg-badge">1</div>
+        </a>
+
+        <div style="background:var(--bg);height:8px;"></div>
+
+        <div class="notification-item" onclick="showToast('已阅读')">
+          <div class="notif-icon-circle" style="background:#F0F5FF;">📍</div>
+          <div class="notif-text">
+            <div class="notif-title">附近新增1条走失宠物上报（橘猫 · 0.5km）</div>
+            <div class="notif-time">3小时前</div>
+          </div>
+        </div>
+
+        <div class="notification-item" onclick="showToast('已阅读')">
+          <div class="notif-icon-circle" style="background:#F6FFED;">🎉</div>
+          <div class="notif-text">
+            <div class="notif-title">恭喜！您曾经上报的宠物已找到主人，主人发来感谢</div>
+            <div class="notif-time">昨天</div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- System tab (hidden) -->
+      <div id="systemTab" style="display:none;">
+
+        <div class="system-msg" onclick="showToast('查看详情')">
+          <div class="system-msg-icon">🐾</div>
+          <div class="system-msg-content">
+            <div class="system-msg-title">欢迎使用宠安 PawSafe</div>
+            <div class="system-msg-text">您的宠物档案已建立完成！二维码已生成，建议打印后挂在宠物项圈上。祝您和毛孩子平安健康 ❤️</div>
+            <div class="system-msg-time">2024年1月15日</div>
+          </div>
+        </div>
+
+        <div class="system-msg" onclick="showToast('查看认证详情')">
+          <div class="system-msg-icon" style="background:var(--success);">✅</div>
+          <div class="system-msg-content">
+            <div class="system-msg-title" style="color:var(--success);">实名认证完成</div>
+            <div class="system-msg-text">您的身份已核验通过，可以生成防走失二维码了。您的信息严格加密保护。</div>
+            <div class="system-msg-time">2024年1月15日</div>
+          </div>
+        </div>
+
+        <div class="system-msg" onclick="showToast('查看平台公告')">
+          <div class="system-msg-icon" style="background:#1890FF;">📢</div>
+          <div class="system-msg-content">
+            <div class="system-msg-title" style="color:#1890FF;">平台公告</div>
+            <div class="system-msg-text">宠安 v2.0 上线！AI匹配准确率提升至92%，新增多平台一键分享功能，感谢支持！</div>
+            <div class="system-msg-time">2024年3月1日</div>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+
+    <!-- Tab bar -->
+    <div class="tab-bar">
+      <a href="index.html" class="tab-item">
+        <div class="tab-icon"><svg viewBox="0 0 24 24" fill="none"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" stroke="#999" stroke-width="2"/></svg></div>
+        <span class="tab-label">首页</span>
+      </a>
+      <a href="nearby-lost.html" class="tab-item">
+        <div class="tab-icon"><svg viewBox="0 0 24 24" fill="none"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z" stroke="#999" stroke-width="2"/></svg></div>
+        <span class="tab-label">附近</span>
+      </a>
+      <a href="pet-profile.html" class="tab-item">
+        <div class="tab-icon"><svg viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="18" height="18" rx="4" stroke="#999" stroke-width="2"/><path d="M8 12h8M12 8v8" stroke="#999" stroke-width="2" stroke-linecap="round"/></svg></div>
+        <span class="tab-label">档案</span>
+      </a>
+      <a href="messages.html" class="tab-item active">
+        <div class="tab-icon" style="position:relative;"><svg viewBox="0 0 24 24" fill="none"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" fill="var(--primary)"/></svg><div class="notif-dot"></div></div>
+        <span class="tab-label" style="color:var(--primary);">消息</span>
+      </a>
+      <a href="profile.html" class="tab-item">
+        <div class="tab-icon"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="8" r="4" stroke="#999" stroke-width="2"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7" stroke="#999" stroke-width="2" stroke-linecap="round"/></svg></div>
+        <span class="tab-label">我的</span>
+      </a>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    function switchTab(el, tab) {
+      document.querySelectorAll('.tab-switch-item').forEach(t => t.classList.remove('active'));
+      el.classList.add('active');
+      ['chatTab','notifTab','systemTab'].forEach(t => {
+        document.getElementById(t).style.display = 'none';
+      });
+      const map = { chat: 'chatTab', notif: 'notifTab', system: 'systemTab' };
+      document.getElementById(map[tab]).style.display = 'block';
+    }
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 2200);
+    }
+  </script>
+</body>
+</html>

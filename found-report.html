@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+  <title>上报捡到宠物 — 宠安 PawSafe</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .hero-found {
+      background: linear-gradient(160deg, var(--secondary) 0%, #3DB8B0 100%);
+      padding: 24px 20px 32px;
+      color: white;
+      text-align: center;
+    }
+    .hero-found-emoji { font-size: 48px; }
+    .hero-found-title { font-size: 22px; font-weight: 900; margin-top: 8px; }
+    .hero-found-sub { font-size: 13px; opacity: 0.9; margin-top: 4px; line-height: 1.6; }
+
+    .good-deed-badge {
+      background: linear-gradient(135deg, #FFF7E6, #FFE4B5);
+      border: 1px solid #FFD591;
+      border-radius: var(--radius);
+      padding: 12px 16px;
+      margin: 12px 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .good-deed-icon { font-size: 28px; }
+    .good-deed-text { font-size: 13px; color: var(--text-secondary); line-height: 1.6; }
+
+    .photo-big-add {
+      margin: 0 16px 16px;
+      background: var(--bg);
+      border-radius: var(--radius-lg);
+      border: 2px dashed var(--secondary);
+      padding: 28px 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+    .photo-big-add:active { background: var(--secondary-light); }
+    .photo-big-add-icon { font-size: 44px; }
+    .photo-big-add-title { font-size: 15px; font-weight: 700; color: var(--secondary); }
+    .photo-big-add-desc { font-size: 12px; color: var(--text-light); text-align: center; line-height: 1.5; }
+  </style>
+</head>
+<body>
+  <div class="phone-frame">
+    <div class="status-bar">
+      <span>9:41</span><span style="font-size:18px;">🐾 宠安</span><span>●●●</span>
+    </div>
+    <div class="nav-bar">
+      <a href="index.html" class="nav-back">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M15 18l-6-6 6-6" stroke="#333" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </a>
+      <div class="nav-title">🐾 我捡到了宠物</div>
+    </div>
+
+    <div class="page-content">
+
+      <div class="hero-found">
+        <div class="hero-found-emoji">🐾</div>
+        <div class="hero-found-title">感谢您的爱心！</div>
+        <div class="hero-found-sub">请上传宠物照片，我们将自动<br>比对走失数据库，帮它找到家</div>
+      </div>
+
+      <div class="good-deed-badge">
+        <div class="good-deed-icon">🏆</div>
+        <div class="good-deed-text">您的上报将通知附近的宠物主人，AI将自动匹配走失信息。<strong>每一次上报都可能让一个家庭团圆。</strong></div>
+      </div>
+
+      <!-- Photo upload (most important) -->
+      <div style="font-size:15px;font-weight:800;color:var(--text-primary);padding:4px 16px 10px;">📸 第一步：上传宠物照片（必填）</div>
+
+      <div id="photoArea" style="display:none;">
+        <div class="photo-grid" style="margin-bottom:8px;">
+          <div style="aspect-ratio:1;border-radius:var(--radius);overflow:hidden;background:var(--primary-ultra-light);display:flex;align-items:center;justify-content:center;font-size:50px;border:2px solid var(--secondary);position:relative;">
+            🐱
+            <div style="position:absolute;top:4px;right:4px;background:var(--secondary);color:white;font-size:9px;padding:2px 6px;border-radius:10px;">主图</div>
+          </div>
+          <div style="aspect-ratio:1;border-radius:var(--radius);overflow:hidden;background:linear-gradient(135deg,var(--secondary-light),#C8F2EF);display:flex;align-items:center;justify-content:center;font-size:40px;">🐱</div>
+          <div class="photo-item photo-add" onclick="showToast('继续添加照片')">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke="#ccc" stroke-width="1.5"/><path d="M12 8v8M8 12h8" stroke="#ccc" stroke-width="1.5" stroke-linecap="round"/></svg>
+            <span>添加更多</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="photo-big-add" id="photoUploadBtn" onclick="uploadPhoto()">
+        <div class="photo-big-add-icon">📷</div>
+        <div class="photo-big-add-title">拍摄或上传宠物照片</div>
+        <div class="photo-big-add-desc">请上传至少一张清晰照片<br>AI将自动分析宠物特征并匹配走失库</div>
+      </div>
+
+      <div class="alert alert-info" style="margin-bottom:8px;">
+        <span class="alert-icon">🤖</span>
+        <div class="alert-text">上传照片后，AI将自动识别品种、颜色、特征，与平台走失数据库进行相似度匹配。<strong>无需手动填写品种</strong>。</div>
+      </div>
+
+      <!-- Location -->
+      <div style="height:8px;background:var(--bg);margin:8px 0;"></div>
+      <div style="font-size:15px;font-weight:800;color:var(--text-primary);padding:12px 16px 10px;">📍 第二步：发现地点</div>
+
+      <div class="form-group">
+        <label class="form-label required">大致位置</label>
+        <input type="text" class="form-input" placeholder="例如：朝阳区望京公园门口" value="朝阳区望京公园南门附近">
+      </div>
+
+      <div class="map-placeholder" onclick="showToast('📍 位置已定位')">
+        <svg viewBox="0 0 40 40" fill="none"><path d="M20 4C13.4 4 8 9.4 8 16c0 8.7 12 20 12 20s12-11.3 12-20c0-6.6-5.4-12-12-12z" fill="var(--secondary)" opacity="0.3"/><circle cx="20" cy="16" r="5" fill="var(--secondary)"/></svg>
+        <span>📍 点击标记发现地点</span>
+        <span style="font-size:11px;color:var(--text-light);">已定位：朝阳区望京公园</span>
+      </div>
+
+      <!-- Pet description -->
+      <div style="height:8px;background:var(--bg);margin:0;"></div>
+      <div style="font-size:15px;font-weight:800;color:var(--text-primary);padding:12px 16px 10px;">🐾 第三步：宠物描述（可选）</div>
+
+      <div class="form-group">
+        <label class="form-label">宠物类型（AI会自动识别）</label>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <div class="chip selected" onclick="selectChip(this,'type')">🐱 猫咪</div>
+          <div class="chip" onclick="selectChip(this,'type')">🐕 狗狗</div>
+          <div class="chip" onclick="selectChip(this,'type')">🐰 兔子</div>
+          <div class="chip" onclick="selectChip(this,'type')">❓ 不确定</div>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">毛色描述</label>
+        <input type="text" class="form-input" placeholder="例如：橙色，有条纹" value="橙色条纹，白色肚子">
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">体型</label>
+        <div style="display:flex;gap:8px;">
+          <div class="chip" onclick="selectChip(this,'size')">小型</div>
+          <div class="chip selected" onclick="selectChip(this,'size')">中型</div>
+          <div class="chip" onclick="selectChip(this,'size')">大型</div>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">宠物状态</label>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <div class="chip selected" onclick="selectChip(this,'state')">健康</div>
+          <div class="chip" onclick="selectChip(this,'state')">有点受伤</div>
+          <div class="chip" onclick="selectChip(this,'state')">受伤需救助</div>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">补充描述</label>
+        <textarea class="form-input" rows="2" placeholder="例如：在公园门口蹲着，没有项圈，看起来有点饿…">在公园南门附近徘徊，有蓝色铃铛，比较亲人，主动靠近我。</textarea>
+      </div>
+
+      <!-- Contact info -->
+      <div style="height:8px;background:var(--bg);margin:0;"></div>
+      <div style="font-size:15px;font-weight:800;color:var(--text-primary);padding:12px 16px 10px;">📱 第四步：联系方式</div>
+
+      <div style="background:var(--card-bg);border-radius:var(--radius);margin:0 16px 12px;overflow:hidden;">
+        <div class="switch-row" style="margin:0;border-radius:0;">
+          <div>
+            <div class="switch-label">公开我的联系方式</div>
+            <div class="switch-desc">关闭后仅主人可通过平台匿名联系您</div>
+          </div>
+          <div class="switch" id="contactSwitch" onclick="toggleSwitch('contactSwitch')"></div>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">手机号码（平台保密，仅在主人确认后可见）</label>
+        <input type="tel" class="form-input" placeholder="请输入手机号码" value="138****1234" maxlength="11">
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">您是否能暂时照看（选填）</label>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <div class="chip selected" onclick="selectChip(this,'care')">可以暂时照看</div>
+          <div class="chip" onclick="selectChip(this,'care')">需要尽快交接</div>
+          <div class="chip" onclick="selectChip(this,'care')">已送动物医院</div>
+        </div>
+      </div>
+
+      <!-- Submit -->
+      <div style="padding:0 16px 16px;display:flex;flex-direction:column;gap:10px;margin-top:8px;">
+        <button class="btn btn-success btn-full btn-lg" onclick="submitReport()">
+          🐾 提交上报信息
+        </button>
+        <div style="text-align:center;font-size:12px;color:var(--text-light);">
+          系统将立即通知可能的宠物主人，并进行AI智能匹配
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Success + Match modal -->
+  <div class="modal-overlay" id="successModal">
+    <div class="modal-sheet" onclick="event.stopPropagation()">
+      <div class="modal-handle"></div>
+      <div style="text-align:center;padding:12px 0 0;">
+        <div style="font-size:52px;margin-bottom:12px;">🎊</div>
+        <div style="font-size:20px;font-weight:900;color:var(--text-primary);">上报成功！</div>
+        <div style="font-size:14px;color:var(--text-secondary);margin-top:8px;line-height:1.6;">
+          AI正在匹配走失数据库…<br>发现 <strong style="color:var(--primary);">2条</strong> 高度相似的走失记录！
+        </div>
+      </div>
+
+      <div style="background:linear-gradient(135deg,#F6FFED,#E8FBE8);border-radius:var(--radius);margin:16px 0;padding:14px;border:1px solid var(--success);">
+        <div style="font-size:14px;font-weight:800;color:var(--success);margin-bottom:10px;">🤖 AI匹配结果</div>
+        <div style="display:flex;align-items:center;gap:10px;padding:10px;background:white;border-radius:var(--radius);margin-bottom:8px;">
+          <span style="font-size:32px;">🐱</span>
+          <div style="flex:1;">
+            <div style="font-size:15px;font-weight:800;">橘子</div>
+            <div style="font-size:12px;color:var(--text-secondary);">橘猫 · 望京 · 2小时前走失</div>
+          </div>
+          <div style="background:var(--success);color:white;padding:4px 10px;border-radius:var(--radius-full);font-size:13px;font-weight:800;">93%</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;padding:10px;background:white;border-radius:var(--radius);">
+          <span style="font-size:32px;">🐱</span>
+          <div style="flex:1;">
+            <div style="font-size:15px;font-weight:800;">小橘</div>
+            <div style="font-size:12px;color:var(--text-secondary);">橘猫 · 朝阳 · 3天前走失</div>
+          </div>
+          <div style="background:var(--warning);color:white;padding:4px 10px;border-radius:var(--radius-full);font-size:13px;font-weight:800;">71%</div>
+        </div>
+      </div>
+
+      <div style="font-size:13px;color:var(--text-secondary);text-align:center;margin-bottom:16px;line-height:1.6;">
+        已向宠物主人发送通知，主人确认后将通过平台联系您。感谢您的爱心！ 🙏
+      </div>
+
+      <a href="match-result.html" class="btn btn-primary btn-full btn-lg" onclick="closeModal('successModal')">
+        查看详细匹配结果 →
+      </a>
+      <button class="btn btn-secondary btn-full" style="margin-top:10px;" onclick="closeModal('successModal')">
+        稍后查看
+      </button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    function uploadPhoto() {
+      document.getElementById('photoUploadBtn').style.display = 'none';
+      document.getElementById('photoArea').style.display = 'block';
+      showToast('📸 照片上传成功！AI正在识别特征…');
+      setTimeout(() => showToast('🤖 AI识别结果：橘猫，橙色条纹'), 2500);
+    }
+    function submitReport() {
+      if (document.getElementById('photoArea').style.display === 'none') {
+        showToast('⚠️ 请先上传宠物照片');
+        return;
+      }
+      document.getElementById('successModal').classList.add('show');
+    }
+    function closeModal(id) { document.getElementById(id).classList.remove('show'); }
+    function selectChip(el, group) {
+      const parent = el.parentElement;
+      parent.querySelectorAll('.chip').forEach(c => c.classList.remove('selected'));
+      el.classList.add('selected');
+    }
+    function toggleSwitch(id) { document.getElementById(id).classList.toggle('on'); }
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 2500);
+    }
+  </script>
+</body>
+</html>

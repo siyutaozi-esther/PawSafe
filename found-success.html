@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+  <title>找回成功！— 宠安 PawSafe</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .success-hero {
+      background: linear-gradient(160deg, #52C41A 0%, #389E0D 40%, var(--secondary) 100%);
+      padding: 40px 24px 60px;
+      text-align: center;
+      color: white;
+      position: relative;
+      overflow: hidden;
+    }
+    .success-hero::before {
+      content: '🎊';
+      position: absolute;
+      font-size: 100px;
+      opacity: 0.1;
+      left: -20px;
+      top: -20px;
+    }
+    .success-hero::after {
+      content: '🎉';
+      position: absolute;
+      font-size: 100px;
+      opacity: 0.1;
+      right: -20px;
+      bottom: -20px;
+    }
+    .success-emoji { font-size: 72px; animation: bounce 1s ease infinite alternate; }
+    @keyframes bounce { from { transform: translateY(0); } to { transform: translateY(-12px); } }
+    .success-title { font-size: 28px; font-weight: 900; margin-top: 12px; }
+    .success-sub { font-size: 15px; opacity: 0.9; margin-top: 8px; line-height: 1.6; }
+
+    .reunion-card {
+      background: white;
+      border-radius: 20px;
+      margin: -30px 20px 0;
+      padding: 20px;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.12);
+    }
+    .reunion-pets {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      padding: 16px 0;
+    }
+    .reunion-pet {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+    .reunion-pet-img {
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      background: var(--primary-ultra-light);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 40px;
+      border: 3px solid var(--success);
+    }
+    .reunion-pet-name { font-size: 14px; font-weight: 700; color: var(--text-primary); }
+    .reunion-heart { font-size: 32px; }
+    .reunion-stats { display: flex; gap: 16px; justify-content: center; margin-top: 12px; }
+    .reunion-stat { text-align: center; }
+    .reunion-stat-num { font-size: 24px; font-weight: 900; color: var(--success); }
+    .reunion-stat-label { font-size: 11px; color: var(--text-light); margin-top: 2px; }
+
+    .thank-section {
+      background: var(--card-bg);
+      border-radius: var(--radius-lg);
+      margin: 16px 16px 0;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+    .thank-header {
+      background: linear-gradient(135deg, #FFF7E6, #FFE4B5);
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .thank-header-title { font-size: 15px; font-weight: 800; color: var(--warning); }
+    .thank-body { padding: 16px; }
+
+    .thank-person {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px;
+      background: var(--bg);
+      border-radius: var(--radius);
+      margin-bottom: 12px;
+    }
+    .thank-avatar {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: var(--secondary-light);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+    }
+    .thank-name { font-size: 14px; font-weight: 700; color: var(--text-primary); }
+    .thank-role { font-size: 12px; color: var(--text-secondary); margin-top: 2px; }
+
+    .message-box {
+      background: var(--bg);
+      border-radius: var(--radius);
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+    .message-box-label { font-size: 12px; color: var(--text-secondary); margin-bottom: 8px; }
+
+    .red-packet {
+      background: linear-gradient(135deg, #FF4D4F, #FF1A1C);
+      border-radius: var(--radius);
+      padding: 20px;
+      text-align: center;
+      color: white;
+      position: relative;
+      overflow: hidden;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+    .red-packet:active { transform: scale(0.98); }
+    .red-packet::before {
+      content: '🧧';
+      position: absolute;
+      font-size: 80px;
+      opacity: 0.15;
+      right: -10px;
+      top: -10px;
+    }
+    .red-packet-title { font-size: 18px; font-weight: 900; }
+    .red-packet-sub { font-size: 12px; opacity: 0.85; margin-top: 4px; }
+    .red-packet-amounts { display: flex; gap: 10px; margin-top: 12px; justify-content: center; }
+    .red-packet-amount {
+      background: rgba(255,255,255,0.2);
+      border-radius: var(--radius-full);
+      padding: 6px 14px;
+      font-size: 15px;
+      font-weight: 800;
+      border: 1px solid rgba(255,255,255,0.4);
+      cursor: pointer;
+      transition: var(--transition);
+    }
+    .red-packet-amount.selected { background: rgba(255,255,255,0.4); }
+    .red-packet-send-btn {
+      background: #FFD666;
+      color: #8B4513;
+      border: none;
+      border-radius: var(--radius-full);
+      padding: 10px 24px;
+      font-size: 15px;
+      font-weight: 800;
+      margin-top: 12px;
+      cursor: pointer;
+      width: 100%;
+    }
+
+    .confetti-wrapper {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 9999;
+      overflow: hidden;
+    }
+    .confetti-piece {
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      animation: confettiFall linear forwards;
+    }
+    @keyframes confettiFall {
+      0% { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(900px) rotate(720deg); opacity: 0; }
+    }
+
+    .share-success {
+      background: var(--card-bg);
+      border-radius: var(--radius-lg);
+      margin: 16px;
+      padding: 16px;
+      box-shadow: var(--shadow);
+    }
+    .share-success-title { font-size: 15px; font-weight: 800; color: var(--text-primary); margin-bottom: 12px; }
+    .share-btns { display: flex; gap: 10px; }
+  </style>
+</head>
+<body>
+  <div class="phone-frame">
+    <div class="status-bar" style="background:var(--success);">
+      <span>9:41</span><span style="font-size:18px;">🐾 宠安</span><span>●●●</span>
+    </div>
+
+    <div class="page-content" style="padding-bottom:40px;">
+
+      <!-- Success hero -->
+      <div class="success-hero">
+        <div class="success-emoji" id="successEmoji">🎊</div>
+        <div class="success-title">橘子找回啦！</div>
+        <div class="success-sub">太好了！宝贝平安回家了<br>感谢每一位帮助寻找的好心人</div>
+      </div>
+
+      <!-- Reunion card -->
+      <div class="reunion-card">
+        <div class="reunion-pets">
+          <div class="reunion-pet">
+            <div class="reunion-pet-img">🐱</div>
+            <span class="reunion-pet-name">橘子</span>
+          </div>
+          <div class="reunion-heart">❤️</div>
+          <div class="reunion-pet">
+            <div class="reunion-pet-img" style="background:var(--secondary-light);">👩</div>
+            <span class="reunion-pet-name">橘子妈妈</span>
+          </div>
+        </div>
+        <div style="text-align:center;font-size:14px;color:var(--text-secondary);margin-bottom:12px;">
+          走失 <strong style="color:var(--primary);">2小时17分钟</strong> 后成功找回 🎉
+        </div>
+        <div class="reunion-stats">
+          <div class="reunion-stat">
+            <div class="reunion-stat-num">347</div>
+            <div class="reunion-stat-label">用户收到通知</div>
+          </div>
+          <div class="reunion-stat">
+            <div class="reunion-stat-num">3</div>
+            <div class="reunion-stat-label">热心人参与</div>
+          </div>
+          <div class="reunion-stat">
+            <div class="reunion-stat-num">93%</div>
+            <div class="reunion-stat-label">AI匹配准确率</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Thank section -->
+      <div class="thank-section">
+        <div class="thank-header">
+          <span style="font-size:22px;">🙏</span>
+          <span class="thank-header-title">感谢参与寻找的好心人</span>
+        </div>
+        <div class="thank-body">
+
+          <!-- Thank person 1 (matched) -->
+          <div class="thank-person">
+            <div class="thank-avatar">🙋</div>
+            <div style="flex:1;">
+              <div class="thank-name">匿名捡到者</div>
+              <div class="thank-role">📍 望京公园 · AI匹配93% · 直接找回</div>
+            </div>
+            <div class="badge badge-success" style="flex-shrink:0;">关键贡献者</div>
+          </div>
+
+          <!-- Anonymous thank message -->
+          <div class="message-box">
+            <div class="message-box-label">💌 发送匿名感谢留言</div>
+            <textarea class="form-input" rows="3" placeholder="写下您想对好心人说的话（将匿名发送）…">真的非常感谢您！橘子现在很好，它肯定也感谢您的善良。愿好人一生平安！🙏❤️</textarea>
+            <button class="btn btn-primary btn-sm btn-full" style="margin-top:8px;" onclick="sendThanks()">
+              💌 发送匿名感谢
+            </button>
+          </div>
+
+          <!-- Red packet -->
+          <div class="red-packet" id="redPacket">
+            <div class="red-packet-title">🧧 发送感谢红包</div>
+            <div class="red-packet-sub">您之前承诺酬谢500元，可通过平台安全转账</div>
+            <div class="red-packet-amounts">
+              <div class="red-packet-amount" onclick="selectAmount(this, 100)">¥100</div>
+              <div class="red-packet-amount selected" onclick="selectAmount(this, 200)">¥200</div>
+              <div class="red-packet-amount" onclick="selectAmount(this, 500)">¥500</div>
+            </div>
+            <button class="red-packet-send-btn" onclick="sendRedPacket()">🧧 发送红包给好心人</button>
+          </div>
+
+          <!-- Thank person 2 (reporter, didn't find) -->
+          <div class="thank-person" style="margin-top:12px;">
+            <div class="thank-avatar">👤</div>
+            <div style="flex:1;">
+              <div class="thank-name">匿名用户 #2</div>
+              <div class="thank-role">💬 转发了寻宠海报</div>
+            </div>
+          </div>
+          <div class="thank-person">
+            <div class="thank-avatar">👤</div>
+            <div style="flex:1;">
+              <div class="thank-name">匿名用户 #3</div>
+              <div class="thank-role">👁️ 查看并转发了走失信息</div>
+            </div>
+          </div>
+
+          <div style="text-align:center;margin-top:12px;">
+            <div style="font-size:12px;color:var(--text-light);">系统将自动发送感谢通知给所有参与者</div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Share success story -->
+      <div class="share-success">
+        <div class="share-success-title">📣 分享这个团圆故事</div>
+        <div style="font-size:13px;color:var(--text-secondary);margin-bottom:12px;line-height:1.6;">
+          将橘子找回的故事分享出去，让更多人了解宠安平台，守护更多毛孩子的安全 🐾
+        </div>
+        <div class="share-btns">
+          <button class="btn btn-primary" style="flex:1;font-size:13px;" onclick="showToast('📕 分享到小红书…')">
+            📕 小红书
+          </button>
+          <button class="btn btn-secondary" style="flex:1;font-size:13px;" onclick="showToast('💬 分享到朋友圈…')">
+            💬 朋友圈
+          </button>
+        </div>
+      </div>
+
+      <!-- Action buttons -->
+      <div style="padding:16px;display:flex;flex-direction:column;gap:10px;">
+        <a href="pet-profile.html" class="btn btn-success btn-full btn-lg">
+          🏠 回到宠物档案
+        </a>
+        <a href="index.html" class="btn btn-secondary btn-full">
+          返回首页
+        </a>
+        <div style="text-align:center;font-size:12px;color:var(--text-light);line-height:1.6;">
+          走失信息已自动下架，聊天记录将保留7天后删除
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Confetti effect -->
+  <div class="confetti-wrapper" id="confetti"></div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // Generate confetti
+    function createConfetti() {
+      const wrapper = document.getElementById('confetti');
+      const colors = ['#FF8C42', '#4ECDC4', '#FF6B9D', '#52C41A', '#FFD666', '#1890FF'];
+      for (let i = 0; i < 60; i++) {
+        const piece = document.createElement('div');
+        piece.className = 'confetti-piece';
+        piece.style.left = Math.random() * 100 + '%';
+        piece.style.background = colors[Math.floor(Math.random() * colors.length)];
+        piece.style.borderRadius = Math.random() > 0.5 ? '50%' : '0';
+        piece.style.width = (Math.random() * 8 + 4) + 'px';
+        piece.style.height = (Math.random() * 8 + 4) + 'px';
+        piece.style.animationDuration = (Math.random() * 2 + 1.5) + 's';
+        piece.style.animationDelay = (Math.random() * 1) + 's';
+        wrapper.appendChild(piece);
+      }
+      setTimeout(() => wrapper.innerHTML = '', 4000);
+    }
+
+    window.addEventListener('load', () => {
+      setTimeout(createConfetti, 300);
+      setTimeout(createConfetti, 2000);
+    });
+
+    function selectAmount(el, amount) {
+      document.querySelectorAll('.red-packet-amount').forEach(a => a.classList.remove('selected'));
+      el.classList.add('selected');
+    }
+
+    function sendRedPacket() {
+      showToast('🧧 红包已通过平台安全发送！');
+      document.getElementById('redPacket').style.opacity = '0.6';
+      document.getElementById('redPacket').style.pointerEvents = 'none';
+    }
+
+    function sendThanks() {
+      showToast('💌 匿名感谢已发送给好心人！');
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 2500);
+    }
+  </script>
+</body>
+</html>

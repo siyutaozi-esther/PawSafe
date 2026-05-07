@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+  <title>走失详情 — 宠安 PawSafe</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .detail-photos {
+      display: flex;
+      gap: 4px;
+      overflow-x: auto;
+      padding: 0 16px 12px;
+      scroll-snap-type: x mandatory;
+    }
+    .detail-photos::-webkit-scrollbar { display: none; }
+    .detail-photo {
+      width: 200px;
+      height: 200px;
+      border-radius: var(--radius);
+      flex-shrink: 0;
+      overflow: hidden;
+      background: var(--primary-ultra-light);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 80px;
+      scroll-snap-align: start;
+    }
+    .detail-photo img { width: 100%; height: 100%; object-fit: cover; }
+
+    .detail-header {
+      padding: 16px 16px 8px;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+    }
+    .detail-pet-name { font-size: 26px; font-weight: 900; color: var(--text-primary); }
+    .detail-status { margin-left: auto; flex-shrink: 0; }
+
+    .info-block {
+      background: var(--card-bg);
+      border-radius: var(--radius);
+      margin: 0 16px 12px;
+      padding: 0 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .map-mini {
+      height: 140px;
+      background: linear-gradient(135deg, #E8F4F3, #D1EDE9);
+      border-radius: var(--radius);
+      margin: 0 16px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      gap: 6px;
+      position: relative;
+      overflow: hidden;
+    }
+    .map-mini::before {
+      content: '';
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      background: repeating-linear-gradient(0deg, transparent, transparent 30px, rgba(0,0,0,0.03) 30px, rgba(0,0,0,0.03) 31px),
+                  repeating-linear-gradient(90deg, transparent, transparent 30px, rgba(0,0,0,0.03) 30px, rgba(0,0,0,0.03) 31px);
+    }
+    .map-pin-big {
+      font-size: 32px;
+      z-index: 1;
+    }
+    .map-label {
+      font-size: 12px;
+      color: var(--secondary);
+      font-weight: 700;
+      background: rgba(255,255,255,0.9);
+      padding: 4px 12px;
+      border-radius: var(--radius-full);
+      z-index: 1;
+    }
+
+    .action-sticky {
+      position: sticky;
+      bottom: 0;
+      background: var(--card-bg);
+      border-top: 1px solid var(--border);
+      padding: 12px 16px 28px;
+      display: flex;
+      gap: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div class="phone-frame">
+    <div class="status-bar">
+      <span>9:41</span><span style="font-size:18px;">🐾 宠安</span><span>●●●</span>
+    </div>
+    <div class="nav-bar">
+      <a href="nearby-lost.html" class="nav-back">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M15 18l-6-6 6-6" stroke="#333" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </a>
+      <div class="nav-title">寻宠详情</div>
+      <div class="nav-action" onclick="showToast('已分享')">分享</div>
+    </div>
+
+    <div class="page-content" style="padding-bottom:100px;">
+
+      <!-- Photos -->
+      <div style="padding:12px 0 0;">
+        <div class="detail-photos">
+          <div class="detail-photo">🐱</div>
+          <div class="detail-photo" style="background:linear-gradient(135deg,#FFE8D6,var(--primary-ultra-light));">😸</div>
+          <div class="detail-photo" style="background:linear-gradient(135deg,var(--secondary-light),#C8F2EF);">🐱</div>
+        </div>
+      </div>
+
+      <!-- Header -->
+      <div class="detail-header">
+        <div>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <div class="detail-pet-name">橘子</div>
+            <div class="badge badge-danger">急寻</div>
+          </div>
+          <div style="font-size:14px;color:var(--text-secondary);margin-top:4px;">橘猫 · 公 · 约2岁 · 已绝育</div>
+        </div>
+        <div style="background:linear-gradient(135deg,#FFF1B8,#FFD666);color:#B8860B;padding:6px 14px;border-radius:var(--radius-full);font-size:14px;font-weight:900;flex-shrink:0;">
+          💰 酬谢<br>500元
+        </div>
+      </div>
+
+      <!-- Tags -->
+      <div style="display:flex;gap:6px;padding:0 16px 12px;flex-wrap:wrap;">
+        <span class="badge badge-primary">橙色虎斑</span>
+        <span class="badge badge-secondary">蓝色铃铛</span>
+        <span class="badge" style="background:#F0F5FF;color:#1890FF;">白色肚皮</span>
+        <span class="badge" style="background:#FFF9C4;color:#B8860B;">左耳白斑</span>
+        <span class="badge" style="background:#F9F0FF;color:#722ED1;">约4.5kg</span>
+      </div>
+
+      <!-- Basic info -->
+      <div class="info-block">
+        <div class="info-row">
+          <span class="info-row-label">走失时间</span>
+          <span class="info-row-value">2026年5月7日 约15:00</span>
+        </div>
+        <div class="info-row">
+          <span class="info-row-label">走失地点</span>
+          <span class="info-row-value">朝阳区望京SOHO B座附近</span>
+        </div>
+        <div class="info-row">
+          <span class="info-row-label">特征描述</span>
+          <span class="info-row-value">橙色虎斑纹，白色肚皮，戴蓝色小铃铛，左耳有白斑，非常亲人，会主动靠近人</span>
+        </div>
+        <div class="info-row">
+          <span class="info-row-label">走失经过</span>
+          <span class="info-row-value" style="font-size:14px;line-height:1.6;">下午遛弯时受到路边声音惊吓，挣脱牵引绳向望京公园方向跑去。附近有便利店、停车场，可能躲在车底。</span>
+        </div>
+      </div>
+
+      <!-- Map -->
+      <div style="padding:0 0 4px;">
+        <div style="font-size:14px;font-weight:700;color:var(--text-secondary);padding:0 16px 8px;">📍 走失地点</div>
+        <div class="map-mini">
+          <div class="map-pin-big">📍</div>
+          <div class="map-label">朝阳区望京SOHO · 距您0.8km</div>
+        </div>
+      </div>
+
+      <!-- Owner info -->
+      <div class="info-block">
+        <div class="info-row">
+          <span class="info-row-label">发布人</span>
+          <span class="info-row-value">橘子妈妈</span>
+        </div>
+        <div class="info-row">
+          <span class="info-row-label">发布时间</span>
+          <span class="info-row-value">2小时前</span>
+        </div>
+        <div class="info-row" style="border-bottom:none;">
+          <span class="info-row-label">联系方式</span>
+          <span class="info-row-value" style="color:var(--text-light);">🔒 隐私保护（捡到后可通过平台联系）</span>
+        </div>
+      </div>
+
+      <!-- AI generated poster -->
+      <div style="padding:0 16px 12px;">
+        <div style="font-size:14px;font-weight:700;color:var(--text-secondary);margin-bottom:8px;">🤖 AI生成的寻宠海报</div>
+        <div style="background:#2D2D2D;border-radius:var(--radius);overflow:hidden;padding:14px;">
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
+            <div style="background:var(--danger);color:white;padding:4px 10px;border-radius:4px;font-size:14px;font-weight:900;">🚨 寻猫启事</div>
+            <div style="font-size:22px;font-weight:900;color:white;">橘 子</div>
+          </div>
+          <div style="font-size:60px;text-align:center;padding:10px 0;">🐱</div>
+          <div style="font-size:12px;color:rgba(255,255,255,0.7);line-height:1.8;">
+            🍊 我的橘子不见了！2岁橘猫，戴蓝铃铛<br>
+            📍 5月7日 望京SOHO失踪<br>
+            💰 必有重谢 ¥500<br>
+            🐾 扫码或发私信联系主人
+          </div>
+        </div>
+      </div>
+
+      <!-- Comments/Updates -->
+      <div style="padding:0 16px;">
+        <div style="font-size:14px;font-weight:700;color:var(--text-secondary);margin-bottom:10px;">📢 最新动态</div>
+        <div style="display:flex;flex-direction:column;gap:10px;">
+          <div style="background:var(--card-bg);border-radius:var(--radius);padding:12px;box-shadow:var(--shadow);">
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;">
+              <div style="width:28px;height:28px;background:var(--primary-ultra-light);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;">🙋</div>
+              <span style="font-size:13px;font-weight:700;">匿名用户</span>
+              <span style="font-size:11px;color:var(--text-light);margin-left:auto;">30分钟前</span>
+            </div>
+            <div style="font-size:13px;color:var(--text-secondary);line-height:1.6;">望京公园里好像看到一只像这个的猫，在南门附近，不确定是不是，主人可以去看看</div>
+          </div>
+          <div style="background:var(--card-bg);border-radius:var(--radius);padding:12px;box-shadow:var(--shadow);">
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;">
+              <div style="width:28px;height:28px;background:var(--primary-ultra-light);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;">📣</div>
+              <span style="font-size:13px;font-weight:700;">系统通知</span>
+              <span style="font-size:11px;color:var(--text-light);margin-left:auto;">1小时前</span>
+            </div>
+            <div style="font-size:13px;color:var(--text-secondary);">已向附近347名用户推送走失提醒</div>
+          </div>
+        </div>
+      </div>
+
+      <div style="height:16px;"></div>
+
+    </div>
+
+    <!-- Sticky action buttons -->
+    <div class="action-sticky">
+      <a href="found-report.html" class="btn btn-success" style="flex:2;">
+        🐾 我捡到了它！
+      </a>
+      <button class="btn btn-secondary" style="flex:1;" onclick="showToast('已转发寻宠信息')">
+        📤 转发
+      </button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 2200);
+    }
+  </script>
+</body>
+</html>
